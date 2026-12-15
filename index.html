@@ -424,7 +424,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </style>
 </head>
 <body>
-<audio id="bgMusic" src="mandibles-of-glory.mp3" loop preload="auto"></audio>
+<script src="mandibles-of-glory.js"></script>
+<audio id="bgMusic" loop preload="auto"></audio>
+<script>if(window.__MANDIBLES_OF_GLORY__)document.getElementById("bgMusic").src=window.__MANDIBLES_OF_GLORY__;</script>
 <div class="wrap">
   <div class="topbar">
     <span class="mode-badge" id="modeBadge">2 jugadores · duelo 1v1</span>
