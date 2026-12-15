@@ -263,7 +263,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .local-info{display:flex;align-items:center;gap:9px;font-weight:900;font-size:14.5px;min-width:0}
   .local-group{display:flex;align-items:center;gap:7px}
   .local-group .pad-btn{padding:12px 16px;font-size:16px;min-width:52px;touch-action:none}
-  .local-angle{font-weight:900;color:#9adcff;font-size:16px;min-width:48px;text-align:center}
+  .local-angle{font-weight:900;color:#9adcff;font-size:14px}
+  .local-controls .lever{height:92px;width:52px}
+  .local-controls .lever::after{line-height:66px}
   .local-super{width:auto;margin-top:0;padding:13px 18px;flex:none}
   .local-fire{flex:1 1 250px;min-width:min(250px,100%)}
   .local-fire .power-bar{margin:5px 0 8px;height:12px}
@@ -301,6 +303,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .local-angle{min-width:42px}
     .local-fire{grid-column:span 6}
     .local-fire .fire-btn{padding:13px}
+    .local-controls #padAdvance{grid-column:span 3;order:2;padding:11px 6px;font-size:13px}
+    .local-controls .lever-wrap{grid-column:span 2;order:4}
+    .local-controls .lever{height:76px;width:48px}
+    .local-controls .lever::after{line-height:52px}
+    .local-controls #padWeapon{grid-column:span 4;order:5;padding:11px 6px;font-size:13px;white-space:normal}
+    .local-controls .local-super{order:6}
+    .local-controls .local-fire{order:7}
     .local-note{padding:4px 2px;font-size:14px}
   }
   @media (max-width:720px){
@@ -421,6 +430,144 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     body[data-screen="battle"] .hp-bar{margin-top:4px;height:8px}
     body[data-screen="battle"] .super-bar{margin-top:3px;height:5px}
   }
+
+  /* ---------- FASES DE TURNO / PALANCA / ENERGÍA ---------- */
+  .phase-pills{display:flex;gap:5px;align-items:center}
+  .phase-pills span{padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);
+    background:rgba(0,0,0,.35);color:var(--muted);font-weight:900;font-size:12.5px;white-space:nowrap}
+  .phase-pills span.on{background:var(--gold);color:#3a2403;border-color:#ffe1a1;box-shadow:0 0 12px rgba(245,185,66,.55)}
+  .phase-pills span.done{background:rgba(123,201,80,.25);color:#c9f0a8;border-color:rgba(123,201,80,.6)}
+  .move-meter{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
+  .move-bar{width:104px;height:12px;border-radius:99px;background:rgba(0,0,0,.55);border:1.5px solid var(--line);overflow:hidden}
+  .move-bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7bc950,#c9f0a8);transition:width .12s linear}
+  .move-bar.low>i{background:linear-gradient(90deg,#f4532a,#ffb03a)}
+  .move-meter strong{color:#c9f0a8;min-width:38px}
+  .battle-map-label{color:var(--gold2);font-weight:900;white-space:nowrap}
+  .lever-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .lever{position:relative;width:56px;height:104px;border-radius:28px;touch-action:none;cursor:grab;
+    background:linear-gradient(180deg,#1d4256,#0a2231);border:2.5px solid rgba(154,220,255,.55);
+    box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.45)}
+  .lever::before{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:8px;transform:translateX(-50%);
+    border-radius:99px;background:rgba(0,0,0,.65);box-shadow:inset 0 0 6px #000}
+  .lever::after{content:"▲\A▼";white-space:pre;position:absolute;inset:5px 0 auto;text-align:center;
+    color:#9adcff;font-size:11px;line-height:76px;pointer-events:none}
+  .lever-knob{position:absolute;left:50%;width:42px;height:42px;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%,#ffe9b0,#f5b942 55%,#b96a12);
+    border:3px solid #10222b;box-shadow:0 5px 10px rgba(0,0,0,.55);pointer-events:none;z-index:2}
+  .lever.locked{opacity:.42;filter:grayscale(.7);cursor:not-allowed}
+  .lever-label{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;text-align:center}
+  .advance-btn{font-family:'Bungee',cursive;padding:14px 18px;border-radius:14px;font-size:14px;white-space:nowrap}
+  .weapon-btn{padding:12px 15px;border-radius:13px;font-weight:900;white-space:nowrap}
+  .weapon-btn.special{background:#7c3aed;color:#fff;border-color:#c4b5fd}
+  .hud-weapon{font-size:12px;font-weight:900;color:#d8b4fe;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .map-mode-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .map-mode-note{font-size:13px;color:var(--muted);font-weight:800;line-height:1.45;flex:1;min-width:min(280px,100%)}
+  .map-announce{margin-top:10px;padding:11px 14px;border-radius:14px;border:2px solid rgba(245,185,66,.65);
+    background:rgba(245,185,66,.13);color:var(--gold2);font-weight:900;font-size:14px;line-height:1.45}
+  .vote-badge{display:inline-block;margin-top:7px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.45);
+    border:1.5px solid rgba(255,209,102,.6);color:var(--gold2);font-size:12px;font-weight:900}
+  .map-card:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+  /* ---------- TELÉFONO ACOSTADO = GAMEPAD ---------- */
+  #rotateNotice{display:none}
+  body.remote-mode .wrap{max-width:none;padding:10px}
+  body.remote-mode #remoteApp{max-width:760px}
+  .remote-map-vote{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .remote-map-btn{border:2.5px solid var(--line);background:rgba(0,0,0,.3);color:var(--cream);
+    border-radius:14px;padding:11px 10px;text-align:left;font-weight:900;font-size:13.5px;line-height:1.3}
+  .remote-map-btn small{display:block;color:var(--muted);font-weight:800;margin-top:2px}
+  .remote-map-btn.on{border-color:var(--gold);background:rgba(245,185,66,.16);color:var(--gold2)}
+  .remote-map-btn:disabled{opacity:.5;cursor:not-allowed}
+  .gamepad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pad-side{background:rgba(0,0,0,.3);border:1.5px solid var(--line);border-radius:18px;padding:12px;
+    display:flex;flex-direction:column;gap:10px;align-items:stretch}
+  .pad-center{display:flex;flex-direction:column;gap:9px;min-width:0}
+  .pad-center .remote-turn{margin-bottom:0}
+  .pad-status{background:rgba(0,0,0,.32);border:1.5px solid var(--line);border-radius:14px;
+    padding:9px 11px;font-size:13px;font-weight:900;color:var(--muted);line-height:1.5;text-align:center}
+  .pad-status strong{color:var(--cream)}
+  .pad-status .inv{color:#d8b4fe}
+  .dpad{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .dpad .pad-btn{padding:20px 4px;font-size:26px;border-radius:16px;touch-action:none;background:var(--panel3)}
+  .dpad .jump-btn{grid-column:span 2;font-size:17px;padding:16px 4px}
+  .pad-side .advance-btn{width:100%;padding:16px 8px}
+  .pad-fire-zone{display:flex;gap:11px;align-items:stretch}
+  .pad-fire-zone .lever{height:158px;width:62px;flex:none}
+  .pad-fire-main{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
+  .pad-fire-main .power-box{margin-top:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+  .pad-fire-main .remote-fire{padding:24px 8px;font-size:18px}
+  .pad-center .weapon-btn,.pad-center .remote-super{width:100%}
+  .pad-center .phase-pills{justify-content:center;flex-wrap:wrap}
+  .pad-center .move-meter{justify-content:center}
+  .pad-center .move-bar{flex:1;max-width:170px}
+  @media (orientation:landscape) and (max-height:560px){
+    body.remote-mode{overflow:hidden}
+    body.remote-mode .wrap{padding:6px;height:100dvh}
+    body.remote-mode #remoteApp{max-width:none;height:100%}
+    body.remote-mode .remote-card{height:100%;padding:10px 14px;border-radius:16px;overflow:hidden;
+      display:flex;flex-direction:column}
+    body.remote-mode .remote-card>h2,body.remote-mode .remote-card>.sub{display:none}
+    body.remote-mode .remote-status{padding:7px 11px;margin-bottom:8px;font-size:13px;flex:none}
+    body.remote-mode.remote-connected .remote-status{display:none}
+    body.remote-mode .remote-map-btn small{font-size:11px}
+    body.remote-mode #btnRemoteReady{padding:9px!important;font-size:14px}
+    body.remote-mode #btnRemoteBack{display:none}
+    body.remote-mode #remoteMain{flex:1;min-height:0;display:flex;flex-direction:column}
+    body.remote-mode .remote-head{padding:5px 10px;margin-bottom:7px;flex:none}
+    body.remote-mode .remote-head canvas{height:46px}
+    body.remote-mode .remote-head .fc-name{font-size:15px}
+    body.remote-mode .remote-head .fc-weapon{display:none}
+    body.remote-mode .remote-meta{margin-bottom:7px;flex:none}
+    body.remote-mode .remote-meta span{padding:3px 10px;font-size:12px}
+    body.remote-mode .remote-name-row{display:none}
+    /* Lobby acostado: guerreros a la izquierda, voto de mapa a la derecha */
+    body.remote-mode #remoteLobby{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:14px;overflow:hidden}
+    body.remote-mode #remoteLobby .pad-section-label{margin:0 0 6px}
+    body.remote-mode #remoteBugGrid{grid-template-columns:repeat(4,1fr);gap:6px}
+    body.remote-mode #remoteBugGrid .bug-pick canvas{height:40px}
+    body.remote-mode #remoteBugGrid .bug-pick span{font-size:11px}
+    body.remote-mode .remote-map-vote{margin-top:0;gap:6px}
+    body.remote-mode .remote-map-btn{padding:7px 9px;font-size:12.5px}
+    body.remote-mode #btnRemoteReady{margin-top:8px;padding:11px!important}
+    body.remote-mode #remoteLobbyNote{margin-top:6px!important;font-size:12.5px}
+    /* Batalla acostada: gamepad a pantalla completa, sin scroll */
+    body.remote-mode.remote-battle .remote-status,
+    body.remote-mode.remote-battle .remote-head,
+    body.remote-mode.remote-battle .remote-meta{display:none}
+    body.remote-mode #remoteBattle{flex:1;min-height:0}
+    body.remote-mode .gamepad{grid-template-columns:minmax(190px,1fr) minmax(210px,1.15fr) minmax(230px,1.3fr);
+      height:100%;gap:12px}
+    body.remote-mode .pad-side{padding:12px;justify-content:center}
+    body.remote-mode .dpad .pad-btn{padding:22px 4px}
+    body.remote-mode .pad-center{justify-content:center}
+    body.remote-mode .pad-fire-zone .lever{height:min(210px,58dvh)}
+    body.remote-mode #remoteJoinForm{max-width:520px;margin:auto;width:100%}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    body.remote-mode #rotateNotice{display:flex;gap:10px;align-items:center;margin-bottom:12px;
+      padding:13px 15px;border-radius:16px;border:2.5px solid var(--gold);
+      background:rgba(245,185,66,.16);color:var(--gold2);font-weight:900;font-size:15px;line-height:1.4}
+    #rotateNotice .phone-icon{flex:none;width:24px;height:40px;border:3px solid var(--gold2);
+      border-radius:6px;background:rgba(0,0,0,.4);position:relative;
+      animation:rotateHint 1.6s ease-in-out infinite}
+    #rotateNotice .phone-icon::after{content:"";position:absolute;left:50%;bottom:3px;
+      width:8px;height:3px;border-radius:99px;background:var(--gold2);transform:translateX(-50%)}
+    .gamepad{grid-template-columns:1fr}
+  }
+  @keyframes rotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+  @media (prefers-reduced-motion:reduce){#rotateNotice .phone-icon{animation:none}}
+
+  /* Barra local en una fila en escritorio: campo más grande */
+  @media (min-width:1081px){
+    .local-controls{display:grid;align-items:center;gap:10px;
+      grid-template-columns:minmax(170px,1.1fr) auto auto auto auto auto minmax(230px,1.5fr)}
+    .local-keys{grid-column:1/-1}
+    .local-fire{min-width:0}
+    .local-super{white-space:nowrap}
+  }
+  .battle-bar{gap:9px;font-size:13px}
+  .phase-pills span{padding:4px 9px;font-size:12px}
+  .move-bar{width:72px}
 </style>
 </head>
 <body>
@@ -448,7 +595,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <h3>PC como pantalla + teléfonos como control (QR)</h3>
       <ul>
         <li>Abre el juego en la <strong>PC o TV</strong> y pulsa <strong>Sala QR · teléfonos</strong>. Pega el <strong>enlace público del juego</strong> en el campo de la sala y aparece el QR grande con su código de sala.</li>
-        <li>Cada quien escanea el QR con su teléfono (no necesita Muse ni instalar nada), elige su guerrero, marca <strong>Listo</strong> y su teléfono queda como su mando: mover, saltar, mira, potencia, disparar y súper.</li>
+        <li>Cada quien escanea el QR con su teléfono (no necesita Muse ni instalar nada), elige su guerrero, vota el mapa, marca <strong>Listo</strong> y su teléfono queda como su mando. <strong>Acostado, en horizontal</strong>, se ve como control de juego: cruceta a la izquierda, palanquita de mira y disparo a la derecha.</li>
         <li>La batalla se ve solo en la PC. Pueden mezclarse teléfonos y jugadores en la misma pantalla (marca un jugador como «En esta pantalla»).</li>
         <li>Si el QR no carga, en el teléfono abre el enlace del juego, pulsa <strong>Soy un teléfono</strong> y teclea el código de sala.</li>
       </ul>
@@ -466,8 +613,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </ul>
       <h3>Controles</h3>
       <ul>
-        <li><strong>En esta pantalla (sin QR):</strong> en tu turno aparece una barra compacta bajo la batalla: ◀ ▶ mover, Saltar, mira −/+, súper y mantén «Mantén para disparar» para cargar la potencia; suelta para disparar. Si el turno es de un teléfono, la barra no estorba: solo avisa de quién es el turno.</li>
-        <li><strong>Teclado:</strong> ◀ ▶ mover, ▲ ▼ mira, W saltar, mantén Espacio para cargar y S para el súper.</li>
+        <li><strong>Turno por fases:</strong> <strong>1 Mueve</strong> con energía contada (saltar gasta una parte; al agotarse o pulsar «Apuntar» ya no te mueves) → <strong>2 Apunta</strong> una sola vez con la palanquita vertical y pulsa «Fijar mira» (la palanca se apaga) → <strong>3 Dispara</strong>: solo potencia, arma y súper. Si se acaba el tiempo en cualquier fase, pierdes el turno.</li>
+        <li><strong>En esta pantalla (sin QR):</strong> la barra compacta bajo la batalla sigue las mismas fases. Si el turno es de un teléfono, solo avisa de quién es el turno.</li>
+        <li><strong>Teclado:</strong> ◀ ▶ mover, W saltar, <strong>Enter</strong> avanza de fase, ▲ ▼ mira en la fase de apuntar, mantén Espacio para cargar y S para el súper al disparar.</li>
+        <li><strong>Mapas:</strong> en el lobby se elige por <strong>votación</strong> (cada teléfono vota desde su control y los locales en la PC; empate = sorteo entre empatados), <strong>aleatorio</strong> o <strong>elegido en PC</strong>. Todos los mapas tienen plataformas flotantes destructibles y al reaparecer caes en un punto seguro al azar.</li>
+        <li><strong>Cajas de armas:</strong> caen con paracaídas en el terreno y las plataformas. Recógelas caminando o saltando en la fase de mover y úsalas al disparar: granada que rebota, cohete recto, bomba racimo, dinamita enorme o escopeta en abanico. Solo llevas un arma especial a la vez y se consume al usarla.</li>
         <li>La música («Mandibles of Glory») arranca con tu primer toque o tecla; puedes pausarla con el botón <strong>Música: sí/no</strong> de arriba, separado de los efectos.</li>
         <li>El súper solo se lanza al <strong>100%</strong> de carga. Ojo con el viento y con caer al líquido: cada guerrero tiene 3 vidas (100 → 70 → 45 HP).</li>
       </ul>
@@ -559,8 +709,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         </div>
 
-        <div class="section-label">Escenario</div>
+        <div class="section-label">Escenario · plataformas flotantes en todos</div>
+        <div class="map-mode-row">
+          <div class="seg" role="group" aria-label="Cómo se elige el mapa">
+            <button id="mapModeVote" type="button" class="on">Votación</button>
+            <button id="mapModeRandom" type="button">Aleatorio</button>
+            <button id="mapModeHost" type="button">Elegir en PC</button>
+          </div>
+          <p class="map-mode-note" id="mapModeNote"></p>
+        </div>
         <div class="map-grid" id="mapSelector"></div>
+        <div class="map-announce hidden" id="mapAnnouncement" role="status"></div>
 
         <div class="section-label">Guerreros en la sala</div>
         <div class="players-grid count-2" id="lobbyPlayersGrid"></div>
@@ -588,6 +747,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="battle-bar">
             <span class="turn-tag" id="turnTag">Turno J1</span>
             <span id="turnName">Caparazón</span>
+            <span class="battle-map-label" id="battleMapLabel"></span>
+            <span class="phase-pills" id="phasePills" aria-label="Fase del turno">
+              <span data-phase="move">1 Mueve</span><span data-phase="aim">2 Apunta</span><span data-phase="fire">3 Dispara</span>
+            </span>
+            <span class="move-meter" id="moveMeter">ENERGÍA
+              <span class="move-bar" id="moveBar"><i id="moveFill"></i></span><strong id="moveLabel">100%</strong>
+            </span>
             <span class="wind" id="windLabel">Viento: calma</span>
             <span class="conn-label hidden" id="connLabel"></span>
             <button class="btn hidden" id="btnTakeControl" type="button" style="padding:7px 12px;font-size:12.5px">Tomar control en esta pantalla</button>
@@ -620,18 +786,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <button class="btn pad-btn" id="padRight" type="button" aria-label="Mover a la derecha">▶</button>
               <button class="btn pad-btn" id="padJump" type="button">▲ Saltar</button>
             </div>
-            <div class="local-group" role="group" aria-label="Mira">
-              <button class="btn pad-btn" id="padAngleDown" type="button" aria-label="Bajar mira">− Mira</button>
-              <span class="local-angle" id="angleLabel">45°</span>
-              <button class="btn pad-btn" id="padAngleUp" type="button" aria-label="Subir mira">+ Mira</button>
+            <button class="btn leaf advance-btn" id="padAdvance" type="button">Apuntar →</button>
+            <div class="lever-wrap">
+              <div class="lever locked" id="localLever" role="slider" aria-label="Palanquita de mira" aria-valuemin="5" aria-valuemax="85" aria-valuenow="45" tabindex="0">
+                <div class="lever-knob" id="localLeverKnob"></div>
+              </div>
+              <span class="lever-label">Mira <span class="local-angle" id="angleLabel">45°</span></span>
             </div>
+            <button class="btn weapon-btn" id="padWeapon" type="button">Arma normal</button>
             <button class="btn gold super-btn local-super" id="padSuper" type="button" aria-disabled="true">Súper poder (0%)</button>
             <div class="local-fire">
               <div class="power-head"><span>POTENCIA</span><strong id="powerLabel">0%</strong></div>
               <div class="power-bar"><i id="powerFill"></i></div>
               <button class="btn fire fire-btn" id="padFire" type="button">Mantén para disparar</button>
             </div>
-            <p class="keys-hint local-keys">Teclado: <b>◀</b><b>▶</b> mover · <b>▲</b><b>▼</b> mira · <b>W</b> saltar · mantén <b>Espacio</b> para cargar · <b>S</b> súper</p>
+            <p class="keys-hint local-keys">Teclado: <b>◀</b><b>▶</b> mover · <b>W</b> saltar · <b>Enter</b> avanzar fase · <b>▲</b><b>▼</b> mira · mantén <b>Espacio</b> para cargar · <b>S</b> súper</p>
           </div>
         </div>
       </section>
@@ -643,7 +812,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div id="remoteApp" aria-label="Mando del teléfono">
     <div class="remote-card">
       <h2>Tu mando del jardín</h2>
-      <p class="sub">La batalla se ve en la PC. Este teléfono es solo tu control.</p>
+      <p class="sub">La batalla se ve en la PC. Este teléfono es solo tu control: acuéstate, en horizontal, como gamepad.</p>
+      <div id="rotateNotice"><span class="phone-icon" aria-hidden="true"></span><span>Gira tu teléfono y acuéstalo en horizontal: así se juega como control de juego, con los pulgares.</span></div>
       <div class="remote-status" id="remoteStatus">Escribe el código de sala que muestra la PC.</div>
 
       <div id="remoteJoinForm">
@@ -676,34 +846,59 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
 
         <div id="remoteLobby">
-          <div class="pad-section-label">Elige tu guerrero</div>
-          <div class="bug-grid" id="remoteBugGrid"></div>
-          <button class="btn leaf ready-btn" id="btnRemoteReady" type="button" style="padding:16px;font-size:15.5px">Estoy listo</button>
-          <p class="sub" style="margin-top:12px;text-align:center" id="remoteLobbyNote">Cuando todos estén listos, la PC inicia la batalla.</p>
+          <div>
+            <div class="pad-section-label">Elige tu guerrero</div>
+            <div class="bug-grid" id="remoteBugGrid"></div>
+          </div>
+          <div>
+            <div class="pad-section-label" id="remoteMapLabel">Vota el mapa</div>
+            <div class="remote-map-vote" id="remoteMapVote"></div>
+            <button class="btn leaf ready-btn" id="btnRemoteReady" type="button" style="padding:16px;font-size:15.5px">Estoy listo</button>
+            <p class="sub" style="margin-top:12px;text-align:center" id="remoteLobbyNote">Cuando todos estén listos, la PC inicia la batalla.</p>
+          </div>
         </div>
 
         <div id="remoteBattle" class="hidden">
-          <div class="remote-turn" id="remoteTurnBanner">Esperando…</div>
-          <div class="remote-pad">
-            <div class="control-box">
-              <div class="cb-label">Mover y saltar</div>
-              <button class="btn pad-btn" id="rJump" type="button">▲ Saltar</button>
-              <div class="pad-row">
+          <div class="gamepad">
+            <section class="pad-side" aria-label="Movimiento">
+              <div class="cb-label">1 · Mover y saltar</div>
+              <div class="dpad">
+                <button class="btn pad-btn jump-btn" id="rJump" type="button">▲ Saltar</button>
                 <button class="btn pad-btn" id="rLeft" type="button" aria-label="Mover a la izquierda">◀</button>
                 <button class="btn pad-btn" id="rRight" type="button" aria-label="Mover a la derecha">▶</button>
               </div>
-            </div>
-            <div class="control-box">
-              <div class="cb-label">Mira · <strong id="rAngleLabel">45°</strong></div>
-              <button class="btn pad-btn" id="rAngleUp" type="button">+ Subir mira</button>
-              <button class="btn pad-btn" id="rAngleDown" type="button">− Bajar mira</button>
-            </div>
-          </div>
-          <button class="btn gold super-btn remote-super" id="rSuper" type="button">Súper poder (0%)</button>
-          <div class="power-box">
-            <div class="power-head"><span>POTENCIA</span><strong id="rPowerLabel">0%</strong></div>
-            <div class="power-bar"><i id="rPowerFill"></i></div>
-            <button class="btn fire fire-btn remote-fire" id="rFire" type="button">Mantén para disparar</button>
+              <button class="btn leaf advance-btn" id="rAdvance" type="button">Apuntar →</button>
+            </section>
+            <section class="pad-center" aria-label="Estado del turno">
+              <div class="remote-turn" id="remoteTurnBanner">Esperando…</div>
+              <span class="phase-pills" id="rPhasePills">
+                <span data-phase="move">1 Mueve</span><span data-phase="aim">2 Apunta</span><span data-phase="fire">3 Dispara</span>
+              </span>
+              <span class="move-meter">ENERGÍA
+                <span class="move-bar" id="rMoveBar"><i id="rMoveFill"></i></span><strong id="rMoveLabel">100%</strong>
+              </span>
+              <div class="pad-status" id="rPadStatus">—</div>
+              <button class="btn weapon-btn" id="rWeapon" type="button">Arma normal</button>
+              <button class="btn gold super-btn remote-super" id="rSuper" type="button">Súper poder (0%)</button>
+            </section>
+            <section class="pad-side" aria-label="Mira y disparo">
+              <div class="cb-label">2 · Palanquita de mira · <strong id="rAngleLabel">45°</strong></div>
+              <div class="pad-fire-zone">
+                <div class="lever-wrap">
+                  <div class="lever locked" id="rLever" role="slider" aria-label="Palanquita de mira" aria-valuemin="5" aria-valuemax="85" aria-valuenow="45" tabindex="0">
+                    <div class="lever-knob" id="rLeverKnob"></div>
+                  </div>
+                  <span class="lever-label">Mira</span>
+                </div>
+                <div class="pad-fire-main">
+                  <div class="power-box">
+                    <div class="power-head"><span>3 · POTENCIA</span><strong id="rPowerLabel">0%</strong></div>
+                    <div class="power-bar"><i id="rPowerFill"></i></div>
+                  </div>
+                  <button class="btn fire fire-btn remote-fire" id="rFire" type="button">Mantén para disparar</button>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -768,6 +963,28 @@ const BUGS = [
     weapon:'Orbe fotónico', superName:'Supernova de polen', salvo:false },
 ];
 const bugById = id => BUGS.find(b => b.id === id) || BUGS[0];
+
+/* Armas especiales: objetos que caen en el mapa en cajas con
+   paracaídas. Cada una tiene física y efecto propios; se recoge en
+   la fase de mover, se elige al disparar y se consume al usarla. */
+const WEAPONS = {
+  grenade:{ id:'grenade', name:'Granada', color:'#7bc950', dark:'#2e5c1e',
+    desc:'Rebota y explota con mecha corta' },
+  rocket:{ id:'rocket', name:'Cohete', color:'#ff7a45', dark:'#8a2f14',
+    desc:'Recto, sin gravedad, explosión grande' },
+  cluster:{ id:'cluster', name:'Bomba racimo', color:'#c79bff', dark:'#4a2380',
+    desc:'Explota y suelta 5 submuniciones' },
+  dynamite:{ id:'dynamite', name:'Dinamita', color:'#ff5d5d', dark:'#7a1408',
+    desc:'Mecha larga y explosión enorme' },
+  shotgun:{ id:'shotgun', name:'Escopeta', color:'#ffd166', dark:'#8a5a00',
+    desc:'7 perdigones en abanico, letal de cerca' },
+};
+const WEAPON_IDS=Object.keys(WEAPONS);
+const weaponById=id=>WEAPONS[id]||null;
+/* Presupuesto de movimiento por turno: ~5 s caminando; saltar gasta 18. */
+const MOVE_MAX=100, MOVE_DRAIN=100/(5*60), JUMP_COST=18;
+const TURN_PHASES=['move','aim','fire'];
+const PHASE_LABEL={move:'1 Mueve',aim:'2 Apunta',fire:'3 Dispara'};
 
 /* ============================================================
    ARTE — DOS SISTEMAS SEPARADOS
@@ -1416,6 +1633,28 @@ function buildTerrain(map){
   const surf=new Float32Array(W);
   for(let x=0;x<W;x++) surf[x]=map.surface(x);
 
+  /* Plataformas flotantes destructibles: posiciones aleatorias en
+     cada partida, a altura alcanzable saltando desde el terreno
+     (la extra central es premio para los que saltan alto). Entran
+     en la misma máscara que el terreno: pararse, chocar por los
+     lados/abajo y destruirse con explosiones sale gratis. */
+  const platforms=[];
+  [[70,330],[350,610],[630,890],[910,1210]].forEach(zone=>{
+    const w=145+Math.random()*85;
+    const x=zone[0]+Math.random()*Math.max(10,(zone[1]-zone[0])-w);
+    const cx=Math.floor(x+w/2);
+    const y=Math.max(185,Math.min(405,surf[cx]-(108+Math.random()*52)));
+    platforms.push({x:Math.round(x),y:Math.round(y),w:Math.round(w),h:20});
+  });
+  if(Math.random()<0.7){
+    const w=125+Math.random()*55;
+    const x=470+Math.random()*(340-w);
+    const y=150+Math.random()*55;
+    if(platforms.every(pl=>Math.abs(pl.y-y)>58||x+w<pl.x-16||x>pl.x+pl.w+16))
+      platforms.push({x:Math.round(x),y:Math.round(y),w:Math.round(w),h:20});
+  }
+  platforms.sort((a,b)=>a.x-b.x);
+
   const path=()=>{ ctx.beginPath(); ctx.moveTo(-4,H+4);
     for(let x=0;x<W;x+=4) ctx.lineTo(x,surf[x]);
     ctx.lineTo(W+4,surf[W-1]); ctx.lineTo(W+4,H+4); ctx.closePath(); };
@@ -1514,11 +1753,68 @@ function buildTerrain(map){
     }
   });
 
+  /* Dibujo de plataformas con estilo propio por mapa */
+  platforms.forEach((pl,idx)=>{
+    const prnd=seeded(map.id.length*733+idx*37+11);
+    ctx.save();
+    ctx.globalAlpha=0.28; ctx.fillStyle='#04141c';
+    ctx.beginPath(); ctx.ellipse(pl.x+pl.w/2,pl.y+pl.h+26,pl.w*0.42,8,0,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+    // cuerpo con panza de roca/tierra
+    const body=ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h+22);
+    body.addColorStop(0,map.soil); body.addColorStop(1,map.soilDeep);
+    ctx.fillStyle=body; ctx.strokeStyle=OUTLINE; ctx.lineWidth=3; ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(pl.x,pl.y); ctx.lineTo(pl.x+pl.w,pl.y); ctx.lineTo(pl.x+pl.w-14,pl.y+pl.h);
+    ctx.lineTo(pl.x+pl.w*0.62,pl.y+pl.h+20); ctx.lineTo(pl.x+pl.w*0.38,pl.y+pl.h+13);
+    ctx.lineTo(pl.x+14,pl.y+pl.h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // borde superior según mapa
+    ctx.fillStyle=map.grass;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(pl.x-4,pl.y-3,pl.w+8,13,6); else ctx.rect(pl.x-4,pl.y-3,pl.w+8,13);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle=map.grassLight; ctx.fillRect(pl.x+2,pl.y-1,pl.w-4,4);
+    if(map.id==='picnic'){
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      for(let x=pl.x+6;x<pl.x+pl.w-14;x+=28) ctx.fillRect(x,pl.y+3,14,6);
+    } else if(map.id==='shroom'){
+      ctx.save(); ctx.globalAlpha=0.85; ctx.fillStyle='#7dd3fc';
+      for(let i=0;i<6;i++){ ctx.beginPath();
+        ctx.arc(pl.x+14+prnd()*(pl.w-28),pl.y+12+prnd()*8,2.6,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
+      ctx.fillStyle='#ff5d8f';
+      ctx.beginPath(); ctx.ellipse(pl.x+pl.w-24,pl.y-6,13,8,0,Math.PI,0); ctx.fill();
+      ctx.fillStyle='#e8f6ff'; ctx.fillRect(pl.x+pl.w-27,pl.y-6,6,7);
+    } else if(map.id==='canyon'){
+      ctx.strokeStyle='rgba(255,180,110,.55)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(pl.x+12,pl.y+13); ctx.lineTo(pl.x+pl.w-12,pl.y+13); ctx.stroke();
+    } else if(map.id==='swamp'){
+      ctx.strokeStyle=map.grass; ctx.lineWidth=3.4; ctx.lineCap='round';
+      for(let i=0;i<5;i++){ const x=pl.x+18+prnd()*(pl.w-36);
+        ctx.beginPath(); ctx.moveTo(x,pl.y+16);
+        ctx.quadraticCurveTo(x+4,pl.y+30,x-2,pl.y+40+prnd()*14); ctx.stroke(); }
+    } else { // jardín: flor y briznas
+      const fx=pl.x+26+prnd()*(pl.w-52);
+      ctx.strokeStyle='#2e7d32'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(fx,pl.y); ctx.lineTo(fx,pl.y-15); ctx.stroke();
+      ctx.fillStyle='#ff5d8f';
+      for(let k=0;k<5;k++){ const a=k/5*Math.PI*2;
+        ctx.beginPath(); ctx.arc(fx+Math.cos(a)*6,pl.y-20+Math.sin(a)*6,5,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle='#fff3d6'; ctx.beginPath(); ctx.arc(fx,pl.y-20,4,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  });
+
   for(let x=0;x<W;x++){
     const top=Math.max(0,Math.floor(surf[x]));
     for(let y=top;y<LIQUID_Y;y++) mask[y*W+x]=1;
   }
-  return { canvas:c, mask, surf };
+  platforms.forEach(pl=>{
+    for(let y=pl.y;y<pl.y+pl.h;y++)
+      for(let x=pl.x;x<pl.x+pl.w;x++)
+        if(x>=0&&x<W&&y>=0&&y<H) mask[y*W+x]=1;
+  });
+  return { canvas:c, mask, surf, platforms };
 }
 
 function drawMapThumb(canvas,map){
@@ -1541,6 +1837,14 @@ function drawMapThumb(canvas,map){
   ctx.beginPath();
   for(let x=0;x<W;x+=14){ const px=x*sx,py=map.surface(x)*sy; x===0?ctx.moveTo(px,py):ctx.lineTo(px,py); }
   ctx.lineWidth=5; ctx.strokeStyle=map.grass; ctx.lineJoin='round'; ctx.stroke();
+  [[0.08,0.42,0.17],[0.34,0.3,0.15],[0.58,0.44,0.17],[0.8,0.32,0.14]].forEach(pl=>{
+    ctx.fillStyle=map.soil;
+    ctx.beginPath();
+    ctx.moveTo(pl[0]*w,pl[1]*h); ctx.lineTo((pl[0]+pl[2])*w,pl[1]*h);
+    ctx.lineTo((pl[0]+pl[2]-0.03)*w,pl[1]*h+9); ctx.lineTo((pl[0]+0.03)*w,pl[1]*h+9);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle=map.grass; ctx.fillRect(pl[0]*w-2,pl[1]*h-3,pl[2]*w+4,5);
+  });
   ctx.fillStyle=map.liquid; ctx.fillRect(0,LIQUID_Y*sy,w,h-LIQUID_Y*sy);
 }
 </script>
@@ -1551,6 +1855,7 @@ const $ = id => document.getElementById(id);
 const state = {
   screen:'intro', introIndex:0, introTimer:null,
   mode:'ffa', playerCount:2, mapId:'garden', selectedSlot:0,
+  mapMode:'vote', mapVotes:[null,null,null,null], mapAnnouncement:'',
   players:[0,1,2,3].map(i=>({
     id:i, label:'J'+(i+1), name:'Jugador '+(i+1),
     bugId:['beetle','ant','grasshopper','bumblebee'][i],
@@ -1558,10 +1863,12 @@ const state = {
     x:0,y:0,vx:0,vy:0,angle:i<2?45:135,facing:i<2?1:-1,
     walk:0,moving:false,grounded:false,hurt:0,invuln:0,ready:true,shootT:0,deadT:0,fallPeak:0,spawnGrace:0,
     /* Sala QR: source 'local' = esta pantalla, 'phone' = su teléfono */
-    source:'local', connected:false, connId:null, token:null, lastSeen:0,
+    source:'local', connected:false, connId:null, token:null, lastSeen:0, weapon:null,
     remoteHeld:{left:false,right:false,angleUp:false,angleDown:false,fire:false}
   })),
-  battle:{ active:false, phase:'aim', turn:0, timeLeft:30, wind:0,
+  battle:{ active:false, phase:'aim', turnPhase:'move', moveEnergy:MOVE_MAX,
+    selectedWeapon:'normal', pickups:[], platforms:[], turnCount:0, nextPickupTurn:3,
+    turn:0, timeLeft:30, wind:0,
     charging:false, chargingBy:null, power:0, projectiles:[], particles:[], texts:[],
     flashes:[], rings:[], shake:0, hitstop:0, nextIn:0, frame:0, victoryTimeout:null, settleFrames:0,
     bg:null, terrain:null, mask:null, liquidGrad:null, map:null },
@@ -1587,6 +1894,59 @@ function displayColor(p){
 /* Un jugador por teléfono solo cuenta como listo si está conectado y confirmó */
 function slotReady(p){
   return p.ready && (p.source!=='phone' || p.connected);
+}
+/* --- Selección de mapa: votación / aleatorio / elegido en PC --- */
+function mapVoteCounts(){
+  const counts={};
+  MAPS.forEach(m=>counts[m.id]=0);
+  activePlayers().forEach(p=>{
+    const v=state.mapVotes[p.id];
+    if(v && counts[v]!==undefined) counts[v]++;
+  });
+  return counts;
+}
+function setMapMode(mode){
+  state.mapMode=['vote','random','host'].includes(mode)?mode:'vote';
+  state.mapAnnouncement='';
+  renderLobby();
+  if(typeof broadcastState==='function') broadcastState();
+}
+function voteForMap(slot,mapId){
+  if(state.mapMode!=='vote') return false;
+  if(slot<0||slot>=state.playerCount) return false;
+  if(!MAPS.some(m=>m.id===mapId)) return false;
+  state.mapVotes[slot]=mapId;
+  state.mapAnnouncement='';
+  return true;
+}
+/* Resuelve el mapa al iniciar: votación (empate = sorteo entre los
+   empatados; sin votos = aleatorio), aleatorio o el elegido en PC.
+   Deja el anuncio listo para host y teléfonos. */
+function resolveMapForBattle(){
+  let chosen=null, announce='';
+  if(state.mapMode==='host'){
+    chosen=mapById(state.mapId);
+    announce='Mapa elegido en la PC: '+chosen.name;
+  } else if(state.mapMode==='random'){
+    chosen=MAPS[Math.floor(Math.random()*MAPS.length)];
+    announce='Mapa aleatorio: '+chosen.name;
+  } else {
+    const counts=mapVoteCounts();
+    const max=Math.max.apply(null,MAPS.map(m=>counts[m.id]));
+    if(max<=0){
+      chosen=MAPS[Math.floor(Math.random()*MAPS.length)];
+      announce='Sin votos: el mapa salió aleatorio · '+chosen.name;
+    } else {
+      const tied=MAPS.filter(m=>counts[m.id]===max);
+      chosen=tied[Math.floor(Math.random()*tied.length)];
+      announce=tied.length>1
+        ? 'Empate en la votación ('+max+' voto'+(max===1?'':'s')+'): el sorteo eligió '+chosen.name
+        : 'Votación: '+chosen.name+' gana con '+max+' voto'+(max===1?'':'s');
+    }
+  }
+  state.mapId=chosen.id;
+  state.mapAnnouncement=announce;
+  return chosen;
 }
 function escapeHtml(s){
   return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2038,16 +2398,50 @@ function renderLobby(){
     ? 'Tres guerreros, todos contra todos, tres vidas cada uno (100 → 70 → 45 HP).'
     : 'Cuatro guerreros, tres vidas cada uno (100 → 70 → 45 HP) y un jardín que no va a sobrevivir.';
 
-  $('mapSelector').innerHTML=MAPS.map(m=>`
-    <button type="button" class="map-card${state.mapId===m.id?' on':''}" data-map="${m.id}" aria-pressed="${state.mapId===m.id}">
+  /* Modo de mapa: votación / aleatorio / elegido en PC */
+  [['mapModeVote','vote'],['mapModeRandom','random'],['mapModeHost','host']].forEach(pair=>{
+    const btn=$(pair[0]), on=state.mapMode===pair[1];
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+  });
+  const selP=state.players[state.selectedSlot];
+  $('mapModeNote').textContent=
+    state.mapMode==='vote'
+      ? 'Cada teléfono vota desde su control; en esta pantalla vota el jugador seleccionado ('+selP.label+(selP.source==='phone'?' está en teléfono: vota desde ahí':'')+') tocando un mapa. Gana el más votado; empate = sorteo entre empatados.'
+      : state.mapMode==='random'
+      ? 'Al pulsar «¡A luchar!» la PC sortea el mapa y lo anuncia en la pantalla y en los teléfonos.'
+      : 'La PC elige el mapa tocando una tarjeta y ese se juega.';
+  const voteCounts=mapVoteCounts();
+  $('mapSelector').innerHTML=MAPS.map(m=>{
+    const voters=activePlayers().filter(pl=>state.mapVotes[pl.id]===m.id);
+    const isHostPick=state.mapMode==='host'&&state.mapId===m.id;
+    const myVote=state.mapMode==='vote'&&selP.source!=='phone'&&state.mapVotes[selP.id]===m.id;
+    return `
+    <button type="button" class="map-card${isHostPick||myVote?' on':''}" data-map="${m.id}"
+      ${state.mapMode==='random'?'disabled':''} aria-pressed="${isHostPick||myVote}">
       <canvas width="320" height="200"></canvas>
       <div class="map-name">${m.name}</div>
       <div class="map-desc">${m.desc}</div>
-    </button>`).join('');
+      ${state.mapMode==='vote'?`<span class="vote-badge">🗳 ${voteCounts[m.id]} voto${voteCounts[m.id]===1?'':'s'}${voters.length?' · '+voters.map(v=>v.label).join(' '):''}</span>`:''}
+      ${isHostPick?'<span class="vote-badge">Elegido en PC</span>':''}
+      ${state.mapMode==='random'?'<span class="vote-badge">🎲 puede salir</span>':''}
+    </button>`;}).join('');
   $('mapSelector').querySelectorAll('.map-card').forEach(card=>{
     drawMapThumb(card.querySelector('canvas'),mapById(card.dataset.map));
-    card.addEventListener('click',()=>{ state.mapId=card.dataset.map; renderLobby(); });
+    card.addEventListener('click',()=>{
+      if(state.mapMode==='host'){ state.mapId=card.dataset.map; state.mapAnnouncement=''; }
+      else if(state.mapMode==='vote'){
+        const me=state.players[state.selectedSlot];
+        if(me.source==='phone') return; /* su voto sale de su teléfono */
+        voteForMap(me.id,card.dataset.map);
+      } else return;
+      renderLobby();
+      if(typeof broadcastState==='function') broadcastState();
+    });
   });
+  const announceEl=$('mapAnnouncement');
+  announceEl.classList.toggle('hidden',!state.mapAnnouncement);
+  announceEl.textContent=state.mapAnnouncement;
 
   $('lobbyPlayersGrid').className='players-grid count-'+count;
   $('lobbyPlayersGrid').innerHTML=activePlayers().map((p,i)=>{
@@ -2153,7 +2547,9 @@ function updateLocalBar(){
     /* Sin botones de mando: el turno se juega en su teléfono. Si perdió
        conexión, el botón de rescate vive en la barra del campo. */
     note.innerHTML=turnP.connected
-      ? 'Turno de <strong>'+turnP.label+' · '+escapeHtml(bugById(turnP.bugId).name)+'</strong> en su teléfono'
+      ? 'Turno de <strong>'+turnP.label+' · '+escapeHtml(bugById(turnP.bugId).name)+'</strong> en su teléfono · '
+        +(b.phase==='aim'?PHASE_LABEL[b.turnPhase]:'disparo en curso…')
+        +(turnP.weapon?' · 🎁 '+WEAPONS[turnP.weapon].name:'')
       : '<strong>'+turnP.label+'</strong> perdió conexión: espera a que vuelva o toma su control en esta pantalla arriba.';
     return;
   }
@@ -2161,20 +2557,33 @@ function updateLocalBar(){
   const tag=$('localTurnTag');
   tag.textContent=turnP.label;
   tag.style.background=displayColor(turnP);
+  const phaseHint=b.phase!=='aim'?'disparo en curso…'
+    : b.turnPhase==='move'?'muévete con energía contada'
+    : b.turnPhase==='aim'?'apunta con la palanquita'
+    : 'mira fijada: carga y dispara';
   $('localTurnName').textContent=bug.name+(isTeams()?' · '+teamInfo(turnP).name:'')
-    +(b.phase==='aim'?' · tu turno':' · disparo en curso…');
-  $('angleLabel').textContent=Math.round(turnP.angle)+'°';
-  const aiming=b.phase==='aim' && turnP.alive;
-  ['padLeft','padRight','padJump','padAngleUp','padAngleDown','padFire']
-    .forEach(id=>{ $(id).disabled=!aiming; });
+    +' · '+(b.phase==='aim'?PHASE_LABEL[b.turnPhase]:phaseHint);
+  const inTurn=b.phase==='aim'&&turnP.alive;
+  ['padLeft','padRight','padJump'].forEach(id=>{ $(id).disabled=!(inTurn&&b.turnPhase==='move'); });
+  const adv=$('padAdvance');
+  adv.disabled=!inTurn||b.turnPhase==='fire';
+  adv.textContent=b.turnPhase==='move'?'Apuntar →':b.turnPhase==='aim'?'Fijar mira →':'Mira fijada ✓';
+  $('padFire').disabled=!(inTurn&&b.turnPhase==='fire');
+  const weaponBtn=$('padWeapon');
+  weaponBtn.disabled=!(inTurn&&b.turnPhase==='fire'&&turnP.weapon);
+  weaponBtn.classList.toggle('special',!!turnP.weapon&&b.selectedWeapon==='special');
+  weaponBtn.textContent=!turnP.weapon?'Sin arma especial'
+    : b.selectedWeapon==='special'?'🎁 '+WEAPONS[turnP.weapon].name+' ✓'
+    : 'Arma normal ✓ · 🎁 '+WEAPONS[turnP.weapon].name;
   const superBtn=$('padSuper');
-  const ready=aiming && turnP.superCharge>=100;
-  superBtn.disabled=false; /* nunca muerto: al tocarlo avisa cuánto falta */
+  const ready=inTurn&&b.turnPhase==='fire'&&turnP.superCharge>=100;
+  superBtn.disabled=false; /* nunca muerto: al tocarlo avisa cuánto falta o en qué fase va */
   superBtn.setAttribute('aria-disabled',ready?'false':'true');
   superBtn.classList.toggle('ready',ready);
   superBtn.textContent=ready
     ? '¡Súper: '+bug.superName+'!'
     : 'Súper poder ('+Math.floor(turnP.superCharge)+'% · falta '+(100-Math.floor(turnP.superCharge))+'%)';
+  updateTurnUI();
 }
 </script>
 <script>
@@ -2200,27 +2609,106 @@ function findSpawn(desiredX){
   }
   return best===null?W/2:best;
 }
-/* Reaparición segura y justa: suelo firme y plano, lejos de rivales,
-   sin premiar el terreno más alto; elige al azar entre los buenos. */
-function findRespawn(player){
-  const foes=activePlayers().filter(pl=>pl.alive&&pl.id!==player.id);
-  const cands=[];
-  for(let x=70;x<=W-70;x+=16){
+/* Puntos seguros de aparición: suelo firme (terreno o plataforma),
+   lejos del líquido, con espacio libre encima y no encima de un
+   rival. La reaparición elige AL AZAR entre ellos: ni siempre el
+   más alto ni siempre el mismo sitio. */
+function safeSpawnPoints(player,minFoeDist){
+  const foes=activePlayers().filter(pl=>pl.alive&&(!player||pl.id!==player.id));
+  const pts=[];
+  for(let x=64;x<=W-64;x+=14){
     const top=groundTopAt(x);
     if(top===null||top>LIQUID_Y-80) continue;
-    const tl=groundTopAt(x-26), tr=groundTopAt(x+26);
+    const tl=groundTopAt(x-28), tr=groundTopAt(x+28);
     if(tl===null||tr===null) continue;
-    const slope=Math.max(Math.abs(tl-top),Math.abs(tr-top));
-    if(slope>26) continue;                       /* nada de bordes ni picos */
+    if(Math.max(Math.abs(tl-top),Math.abs(tr-top))>30) continue; /* bordes/picos fuera */
+    if(isSolid(x,top-46)||isSolid(x-16,top-70)||isSolid(x+16,top-70)) continue; /* techo encima */
     let foeDist=1e9;
-    foes.forEach(f=>{ foeDist=Math.min(foeDist,Math.abs(f.x-x)); });
-    const score=Math.min(foeDist,420)-slope*3-Math.abs(x-W/2)*0.08;
-    cands.push({x,score});
+    foes.forEach(f=>{ foeDist=Math.min(foeDist,Math.abs(f.x-x)+Math.abs((f.y||top)-top)*0.4); });
+    if(foeDist<minFoeDist) continue;
+    pts.push({x:x,top:top,foeDist:foeDist});
   }
-  if(!cands.length) return findSpawn(W/2);
-  cands.sort((a,b2)=>b2.score-a.score);
-  const top=cands.slice(0,Math.max(3,Math.floor(cands.length/4)));
-  return top[Math.floor(Math.random()*top.length)].x;
+  return pts;
+}
+function findRespawn(player){
+  let pts=safeSpawnPoints(player,170);
+  if(!pts.length) pts=safeSpawnPoints(player,100);
+  if(!pts.length) pts=safeSpawnPoints(player,0);
+  if(!pts.length) return {x:findSpawn(W/2),top:groundTopAt(W/2)||300};
+  return pts[Math.floor(Math.random()*pts.length)];
+}
+/* Cajas de armas: caen con paracaídas en puntos seguros del
+   terreno o sobre plataformas, al inicio y cada 3 turnos. */
+function spawnPickup(preferPlatform,announce){
+  const b=state.battle;
+  if(!b.active||!b.mask||b.pickups.length>=3) return null;
+  let pts=[];
+  if(preferPlatform){
+    b.platforms.forEach(pl=>{
+      for(let x=pl.x+34;x<=pl.x+pl.w-34;x+=22) pts.push({x:x,top:pl.y});
+    });
+  }
+  if(!pts.length) pts=safeSpawnPoints(null,80);
+  pts=pts.filter(pt=>
+    activePlayers().every(pl=>!pl.alive||Math.abs(pl.x-pt.x)>72) &&
+    b.pickups.every(pk=>Math.abs(pk.x-pt.x)>95));
+  if(!pts.length) return null;
+  const spot=pts[Math.floor(Math.random()*pts.length)];
+  const free=WEAPON_IDS.filter(id=>!b.pickups.some(pk=>pk.weapon===id));
+  const weapon=(free.length?free:WEAPON_IDS)[Math.floor(Math.random()*(free.length||WEAPON_IDS.length))];
+  const pick={ id:'pk'+Date.now()+'-'+Math.floor(Math.random()*1e6), weapon:weapon,
+    x:spot.x, y:72, top:spot.top, targetY:spot.top-22, vy:2.1,
+    sway:Math.random()*Math.PI*2, landed:false };
+  b.pickups.push(pick);
+  if(announce) showBanner('¡Caja de armas: '+WEAPONS[weapon].name+'! Recógela al moverte');
+  return pick;
+}
+function stepPickups(){
+  const b=state.battle;
+  for(let i=b.pickups.length-1;i>=0;i--){
+    const pk=b.pickups[i];
+    if(!pk.landed){
+      pk.y+=pk.vy;
+      pk.x+=Math.sin(b.frame*0.045+pk.sway)*0.45;
+      if(pk.y>=pk.targetY){ pk.y=pk.targetY; pk.landed=true;
+        spawnParticles(pk.x,pk.top,8,{colors:['rgba(255,243,214,.85)'],speed:1.8,size:3.6,gravity:0.04}); }
+    } else if(b.frame%30===0){
+      const top=groundTopAt(pk.x); /* si destruyen el suelo bajo la caja, cae */
+      if(top===null||top>LIQUID_Y-30){
+        spawnParticles(pk.x,LIQUID_Y+4,14,{colors:[b.map.liquid,'#ffffff'],speed:3,size:4,gravity:0.3});
+        b.pickups.splice(i,1); continue;
+      }
+      if(top>pk.top+8){ pk.top=top; pk.targetY=top-22; pk.landed=false; }
+    }
+  }
+}
+/* Recogida: solo el jugador en turno y solo en fase de mover,
+   caminando o saltando sobre la caja. Un arma especial a la vez:
+   si ya lleva una, la nueva la reemplaza y se anuncia. */
+function collectPickups(){
+  const b=state.battle;
+  if(!b.active||b.phase!=='aim'||b.turnPhase!=='move') return;
+  const p=state.players[b.turn];
+  if(!p||!p.alive) return;
+  for(let i=b.pickups.length-1;i>=0;i--){
+    const pk=b.pickups[i];
+    if(Math.abs(p.x-pk.x)<46 && pk.y>p.y-128 && pk.y<p.y+18){
+      const old=p.weapon;
+      p.weapon=pk.weapon;
+      b.pickups.splice(i,1);
+      const w=WEAPONS[pk.weapon];
+      showBanner(old
+        ? p.label+' cambió '+WEAPONS[old].name+' por '+w.name+'!'
+        : '¡'+p.label+' recogió '+w.name+'! Úsala al disparar');
+      addText(p.x,p.y-132,w.name.toUpperCase()+'!',w.color,true);
+      spawnParticles(pk.x,pk.y,22,{colors:[w.color,'#fff3d6','#ffd166'],speed:3.6,size:4.4,gravity:0.08});
+      audio.tone(660,0.12,'square',0.05,990);
+      audio.tone(990,0.16,'square',0.045,1320,0.09);
+      renderHud(); updateLocalBar();
+      if(typeof broadcastState==='function') broadcastState();
+      break;
+    }
+  }
 }
 function destroyTerrain(cx,cy,r){
   const b=state.battle;
@@ -2245,16 +2733,18 @@ function startBattle(){
   assignTeams();
   if(state.battle.victoryTimeout){ clearTimeout(state.battle.victoryTimeout); state.battle.victoryTimeout=null; }
   const b=state.battle;
-  const map=mapById(state.mapId);
+  const map=resolveMapForBattle(); /* votación / aleatorio / PC, con anuncio */
   b.map=map;
   b.bg=buildBackground(map);
   const t=buildTerrain(map);
-  b.terrain=t.canvas; b.mask=t.mask;
+  b.terrain=t.canvas; b.mask=t.mask; b.platforms=t.platforms||[]; b.surf=t.surf;
   const lg=document.createElement('canvas').getContext('2d');
   b.liquidGrad=lg.createLinearGradient(0,LIQUID_Y,0,H);
   b.liquidGrad.addColorStop(0,map.liquid); b.liquidGrad.addColorStop(1,map.liquidDeep);
   b.projectiles=[]; b.particles=[]; b.texts=[]; b.flashes=[]; b.rings=[];
   b.shake=0; b.hitstop=0; b.charging=false; b.chargingBy=null; b.power=0; b.phase='aim'; b.active=true;
+  b.turnPhase='move'; b.moveEnergy=MOVE_MAX; b.selectedWeapon='normal';
+  b.pickups=[]; b.turnCount=0; b.nextPickupTurn=3;
   clearAllHeld();
   state.winners=[]; state.winner=null;
   $('victoryOverlay').classList.add('hidden');
@@ -2262,12 +2752,14 @@ function startBattle(){
   const spots=spotsByCount[state.playerCount];
   state.players.forEach((p,i)=>{
     if(i>=state.playerCount){ p.alive=false; p.deadT=0; return; }
-    p.lifeIndex=0; p.hp=LIVES[0]; p.superCharge=0; p.alive=true;
+    p.lifeIndex=0; p.hp=LIVES[0]; p.superCharge=0; p.alive=true; p.weapon=null;
     p.x=findSpawn(spots[i]*W); p.y=70; p.vx=0; p.vy=0;
     p.facing=spots[i]<=0.5?1:-1; p.angle=p.facing===1?45:135;
     p.hurt=0; p.invuln=0; p.shootT=0; p.deadT=0; p.fallPeak=0; p.spawnGrace=90;
   });
   if(state.selectedSlot>=state.playerCount) state.selectedSlot=0;
+  spawnPickup(true);  /* una caja sobre plataforma */
+  spawnPickup(false); /* y otra en punto seguro al azar */
   switchScreen('battle');
   b.active=true;
   if(window.innerWidth<=1080) window.scrollTo(0,0); /* campo visible sobre la barra local fija */
@@ -2294,7 +2786,11 @@ function startTurn(idx){
     if(state.players[c].alive){ found=c; break; }
   }
   if(found<0) return;
-  b.turn=found; b.phase='aim'; b.timeLeft=30; b.charging=false; b.chargingBy=null; b.power=0;
+  b.turn=found; b.phase='aim'; b.turnPhase='move'; b.moveEnergy=MOVE_MAX;
+  b.selectedWeapon='normal'; b.timeLeft=30; b.charging=false; b.chargingBy=null; b.power=0;
+  b.turnCount=(b.turnCount||0)+1;
+  let spawnedPickup=null;
+  if(b.turnCount>=b.nextPickupTurn){ spawnedPickup=spawnPickup(false,false); b.nextPickupTurn+=3; }
   clearAllHeld();
   b.wind=Math.floor(Math.random()*11)-5;
   const p=state.players[found], bug=bugById(p.bugId);
@@ -2306,11 +2802,15 @@ function startTurn(idx){
   $('timerLabel').textContent='30';
   $('timerLabel').classList.remove('urgent');
   setPowerUI(0);
-  showBanner(isTeams()
+  if(spawnedPickup){
+    showBanner('¡Caja de armas: '+WEAPONS[spawnedPickup.weapon].name+'! · Turno '+p.label);
+  } else if(state.mapAnnouncement && b.turnCount<=1){
+    showBanner(state.mapAnnouncement+' · Turno '+p.label);
+  } else showBanner(isTeams()
     ? '¡Turno del '+teamInfo(p).name+' · '+p.label+' '+bug.name+'!'
     : '¡Turno de '+p.label+' · '+bug.name+'!');
   audio.turn();
-  renderHud(); updateLocalBar();
+  renderHud(); updateLocalBar(); updateTurnUI();
   if(typeof broadcastState==='function') broadcastState();
 }
 let bannerTimeout=null;
@@ -2321,6 +2821,70 @@ function showBanner(msg){
   clearTimeout(bannerTimeout);
   bannerTimeout=setTimeout(()=>el.classList.remove('show'),2100);
   if(typeof broadcastState==='function') broadcastState();
+}
+/* --- Turno por fases: 1 Mueve (energía contada) → 2 Apunta
+   (palanquita, una sola vez) → 3 Dispara (potencia/arma/súper).
+   El host valida la fase en cada input local y remoto. --- */
+function elevationOf(p){ return p.facing===1?p.angle:180-p.angle; }
+function advanceTurnPhase(p){
+  const b=state.battle;
+  if(!b.active||b.phase!=='aim'||!p||b.turn!==p.id||!p.alive) return false;
+  if(b.turnPhase==='move'){
+    b.turnPhase='aim';
+    addText(p.x,p.y-140,'2 · ¡A APUNTAR!','#9adcff');
+    audio.tone(520,0.1,'square',0.04,780);
+  } else if(b.turnPhase==='aim'){
+    b.turnPhase='fire';
+    b.selectedWeapon=p.weapon?'special':'normal';
+    addText(p.x,p.y-140,'3 · ¡MIRA FIJADA!','#ffd166');
+    audio.tone(780,0.12,'square',0.045,1040);
+  } else return false;
+  clearAllHeld(); /* nada sostenido cruza de fase */
+  updateLocalBar(); updateTurnUI();
+  if(typeof broadcastState==='function') broadcastState();
+  return true;
+}
+function toggleWeaponFor(p){
+  const b=state.battle;
+  if(!b.active||b.phase!=='aim'||b.turnPhase!=='fire'||!p||b.turn!==p.id||!p.alive) return false;
+  if(!p.weapon){ showBanner(p.label+' no lleva arma especial: recoge una caja al moverte'); return false; }
+  b.selectedWeapon=b.selectedWeapon==='special'?'normal':'special';
+  updateLocalBar(); updateTurnUI();
+  if(typeof broadcastState==='function') broadcastState();
+  return true;
+}
+/* UI de fase/energía/palanca del host, ligera para cada frame */
+function updateTurnUI(){
+  const b=state.battle, p=state.players[b.turn];
+  const pills=$('phasePills');
+  if(pills && pills.dataset.phase!==b.turnPhase+'|'+b.phase){
+    pills.dataset.phase=b.turnPhase+'|'+b.phase;
+    const order=TURN_PHASES.indexOf(b.turnPhase);
+    pills.querySelectorAll('span').forEach(el=>{
+      const i=TURN_PHASES.indexOf(el.dataset.phase);
+      el.classList.toggle('on',b.phase==='aim'&&i===order);
+      el.classList.toggle('done',b.phase==='aim'&&i<order);
+    });
+  }
+  const pct=Math.max(0,Math.round(b.moveEnergy));
+  const fill=$('moveFill');
+  if(fill && fill.dataset.v!==String(pct)){
+    fill.dataset.v=String(pct);
+    fill.style.width=pct+'%';
+    $('moveLabel').textContent=pct+'%';
+    $('moveBar').classList.toggle('low',pct<=28);
+  }
+  if(b.map) $('battleMapLabel').textContent='🗺 '+b.map.name;
+  if(p){
+    const elev=Math.round(elevationOf(p));
+    $('angleLabel').textContent=elev+'°';
+    const knob=$('localLeverKnob'), lever=$('localLever');
+    if(knob) knob.style.top=(76-(elev-5)/80*52)+'%';
+    if(lever){
+      lever.setAttribute('aria-valuenow',elev);
+      lever.classList.toggle('locked',!(b.phase==='aim'&&b.turnPhase==='aim'&&p.source==='local'));
+    }
+  }
 }
 function renderHud(){
   const teams=isTeams();
@@ -2338,6 +2902,7 @@ function renderHud(){
       ${teams?`<div class="hud-team" style="color:${teamInfo(p).color}">${teamInfo(p).name} · ${teamInfo(p).members}</div>`:''}
       <div class="hp-bar${pct<32?' low':''}"><i style="width:${pct}%"></i></div>
       <div class="super-bar${p.superCharge>=100?' full':''}"><i style="width:${p.superCharge}%"></i></div>
+      <div class="hud-weapon">${p.weapon?'🎁 '+WEAPONS[p.weapon].name:'Sin arma especial'}</div>
       ${p.source==='phone'?`<div class="hud-team" style="color:${p.connected?'#c9f0a8':'#ffb3b3'}">${p.connected?'Teléfono conectado':'Sin conexión'}</div>`:''}
     </div>`;
   }).join('');
@@ -2401,10 +2966,11 @@ function loseLife(p){
   p.lifeIndex++;
   if(p.lifeIndex<LIVES.length){
     p.hp=LIVES[p.lifeIndex];
-    p.x=findRespawn(p); p.spawnGrace=90; p.fallPeak=0;
-    p.y=56; p.vx=0; p.vy=0; p.invuln=110;
+    const spot=findRespawn(p);
+    p.x=spot.x; p.spawnGrace=90; p.fallPeak=0;
+    p.y=Math.max(48,spot.top-150); p.vx=0; p.vy=0; p.invuln=110;
     showBanner('¡'+p.label+' vuelve con '+p.hp+' HP! ('+(3-p.lifeIndex)+' '+(3-p.lifeIndex===1?'vida':'vidas')+')');
-    spawnParticles(p.x,120,26,{colors:['#ffd166','#fff3d6','#7bc950'],speed:3.4,size:4.4,gravity:0.1});
+    spawnParticles(p.x,Math.max(70,spot.top-120),26,{colors:['#ffd166','#fff3d6','#7bc950'],speed:3.4,size:4.4,gravity:0.1});
   } else {
     p.hp=0; p.alive=false; p.deadT=150; /* pose de muerte visible unos segundos */
     showBanner('¡'+p.label+' ha sido eliminado!');
@@ -2467,14 +3033,14 @@ function drawWinners(now){
   }
 }
 
-function explode(x,y,radius,damage,owner,isSuper){
+function explode(x,y,radius,damage,owner,isSuper,opts){
   const b=state.battle;
   if(b.phase==='over') return;
   destroyTerrain(x,y,radius);
   b.flashes.push({x,y,r:radius*1.15,life:9,max:9});
   b.rings.push({x,y,r:10,maxR:radius*1.9,life:20,max:20});
   b.shake=Math.max(b.shake,isSuper?15:9);
-  b.hitstop=isSuper?5:3;
+  b.hitstop=opts&&opts.hitstop!==undefined?opts.hitstop:(isSuper?5:3);
   spawnParticles(x,y,isSuper?54:38,{colors:['#fff3d6','#ffd166','#ff8a3c','#f4532a'],speed:6.4,size:5.4});
   spawnParticles(x,y,20,{colors:['#8a5a2b','#5c3a14','#c9a876'],speed:5,size:5.6,gravity:0.34,shape:'rect'});
   spawnParticles(x,y-8,14,{colors:['rgba(70,70,80,.85)','rgba(110,110,120,.8)'],speed:1.7,size:11,gravity:-0.05,drag:0.96});
@@ -2506,7 +3072,8 @@ function denySuper(p){
 }
 function fire(isSuper){
   const b=state.battle;
-  if(!b.active||b.phase!=='aim') return;
+  /* Solo en la fase 3: ni mover ni apuntar ya, solo disparar. */
+  if(!b.active||b.phase!=='aim'||b.turnPhase!=='fire') return;
   const p=state.players[b.turn];
   if(!p.alive) return;
   /* Candado raíz: ningún camino (tecla S, botón del mando o clic) puede
@@ -2514,34 +3081,61 @@ function fire(isSuper){
   if(isSuper && p.superCharge<100){ denySuper(p); return; }
   const bug=bugById(p.bugId);
   const rad=p.angle*Math.PI/180;
-  const speed=isSuper?17.5:6.5+(b.power/100)*14.5;
-  const count=isSuper&&bug.salvo?4:1;
   const org=weaponOrigin(p);
+  const special=!isSuper&&b.selectedWeapon==='special'&&p.weapon?WEAPONS[p.weapon]:null;
   p.shootT=16;
   if(isSuper){
     p.superCharge=0;
     showBanner('¡'+bug.superName+'!');
     audio.superSfx();
+  } else if(special){
+    showBanner('¡'+p.label+' usa '+special.name+'!');
+    audio.shoot();
   } else audio.shoot();
-  for(let i=0;i<count;i++){
-    const spread=(i-(count-1)/2)*0.11;
-    const a=rad+spread;
-    b.projectiles.push({
-      owner:p, bugId:bug.id, age:0,
+
+  const push=(kind,speed,angleOff,extra)=>{
+    const a=rad+(angleOff||0);
+    b.projectiles.push(Object.assign({
+      owner:p, bugId:bug.id, kind:kind, age:0,
       x:org.x, y:org.y, prevX:org.sx, prevY:org.sy,
-      ownerArmed:false, hitR:isSuper?11:8,
+      ownerArmed:false, hitR:8, gravity:0.42, windFactor:1,
       vx:Math.cos(a)*speed, vy:-Math.sin(a)*speed,
-      radius:isSuper?(bug.salvo?bug.radius*0.72:(bug.id==='firefly'?bug.radius*1.9:bug.radius*1.55)):bug.radius,
-      damage:isSuper?(bug.salvo?bug.damage*0.72:bug.damage*1.65):bug.damage,
-      isSuper
-    });
+      radius:bug.radius, damage:bug.damage, isSuper:!!isSuper
+    },extra||{}));
+  };
+  if(special){
+    p.weapon=null; /* se consume al usarla */
+    b.selectedWeapon='normal';
+    if(special.id==='grenade'){
+      push('grenade',6+(b.power/100)*11,0,{radius:58,damage:34,hitR:9,fuse:165,bounce:true});
+    } else if(special.id==='rocket'){
+      push('rocket',9+(b.power/100)*13,0,{radius:74,damage:38,hitR:9,gravity:0,windFactor:0});
+    } else if(special.id==='cluster'){
+      push('cluster',6.5+(b.power/100)*14.5,0,{radius:46,damage:24,hitR:9});
+    } else if(special.id==='dynamite'){
+      push('dynamite',4.5+(b.power/100)*7.5,0,{radius:94,damage:48,hitR:10,fuse:195,bounce:true});
+    } else if(special.id==='shotgun'){
+      for(let i=0;i<7;i++)
+        push('pellet',15+(b.power/100)*6,(i-3)*0.055,
+          {radius:25,damage:12,hitR:6,gravity:0.1,windFactor:0.3,ageLimit:54});
+    }
+  } else {
+    const speed=isSuper?17.5:6.5+(b.power/100)*14.5;
+    const count=isSuper&&bug.salvo?4:1;
+    for(let i=0;i<count;i++){
+      push('normal',speed,(i-(count-1)/2)*0.11,{
+        hitR:isSuper?11:8,
+        radius:isSuper?(bug.salvo?bug.radius*0.72:(bug.id==='firefly'?bug.radius*1.9:bug.radius*1.55)):bug.radius,
+        damage:isSuper?(bug.salvo?bug.damage*0.72:bug.damage*1.65):bug.damage
+      });
+    }
   }
   spawnParticles(org.x,org.y,10,
     {colors:['#fff3d6','#ffd166'],speed:2.4,size:4,gravity:0});
   b.charging=false; b.chargingBy=null; b.power=0; setPowerUI(0);
   clearAllHeld();
   b.phase='flying'; b.nextIn=0;
-  renderHud(); updateLocalBar();
+  renderHud(); updateLocalBar(); updateTurnUI();
   if(typeof broadcastState==='function') broadcastState();
 }
 function clearAllHeld(){
@@ -2557,19 +3151,35 @@ function controlledPlayer(){
   return (p.alive && p.source==='local')?p:null;
 }
 function jumpPlayer(p){
-  if(p && p.grounded){ p.vy=bugById(p.bugId).jump*0.78; p.grounded=false; audio.jump(); }
+  const b=state.battle;
+  /* Saltar solo en fase de mover y gasta energía del presupuesto */
+  if(!p||!b.active||b.phase!=='aim'||b.turnPhase!=='move'||b.turn!==p.id) return;
+  if(!p.grounded||b.moveEnergy<=0) return;
+  p.vy=bugById(p.bugId).jump*0.78; p.grounded=false; audio.jump();
+  b.moveEnergy=Math.max(0,b.moveEnergy-JUMP_COST);
+  updateTurnUI();
+  if(b.moveEnergy<=0) advanceTurnPhase(p);
 }
 function tryJump(){ jumpPlayer(controlledPlayer()); }
+/* La mira solo se mueve en la fase 2, con la palanquita o ▲▼.
+   Al fijarla (fase 3) ya no hay forma de cambiar el ángulo. */
+function setElevationFor(p,elev){
+  const b=state.battle;
+  if(!p||!b.active||b.phase!=='aim'||b.turnPhase!=='aim'||b.turn!==p.id) return false;
+  const e=Math.max(5,Math.min(85,elev));
+  p.angle=p.facing===1?e:180-e;
+  updateTurnUI();
+  return true;
+}
 function adjustAngleFor(p,delta){
   if(!p) return;
-  p.angle=Math.max(5,Math.min(175,p.angle+delta));
-  p.facing=p.angle<=90?1:-1;
-  if(state.battle.turn===p.id) $('angleLabel').textContent=Math.round(p.angle)+'°';
+  setElevationFor(p,elevationOf(p)+delta);
 }
 function adjustAngle(delta){ adjustAngleFor(controlledPlayer(),delta); }
 function startChargeFor(p){
-  if(!p) return;
-  state.battle.charging=true; state.battle.chargingBy=p.id; state.battle.power=0;
+  const b=state.battle;
+  if(!p||!b.active||b.phase!=='aim'||b.turnPhase!=='fire'||b.turn!==p.id) return;
+  b.charging=true; b.chargingBy=p.id; b.power=0;
 }
 function startCharge(){ startChargeFor(controlledPlayer()); }
 function releaseCharge(){
@@ -2623,19 +3233,28 @@ function stepPlayer(p){
   p.moving=false;
   if(isTurn){
     const bug=bugById(p.bugId);
-    /* Inputs sostenidos: del mando local o del teléfono dueño del turno */
+    /* Inputs sostenidos: del mando local o del teléfono dueño del turno.
+       El host valida la fase: fuera de fase se ignora todo. */
     const held=p.source==='phone'?p.remoteHeld:state.held;
-    let dir=0;
-    if(held.left) dir-=1;
-    if(held.right) dir+=1;
-    if(dir!==0){
-      p.vx=dir*bug.speed;
-      if(p.facing!==dir){ p.facing=dir; p.angle=180-p.angle; $('angleLabel').textContent=Math.round(p.angle)+'°'; }
-      p.moving=true;
-      p.walk+=0.34;
+    if(b.turnPhase==='move'&&b.moveEnergy>0){
+      let dir=0;
+      if(held.left) dir-=1;
+      if(held.right) dir+=1;
+      if(dir!==0){
+        p.vx=dir*bug.speed;
+        if(p.facing!==dir){ p.facing=dir; p.angle=180-p.angle; }
+        p.moving=true;
+        p.walk+=0.34;
+        /* Movimiento contado: ~5 s caminando y se acabó */
+        b.moveEnergy=Math.max(0,b.moveEnergy-MOVE_DRAIN);
+        updateTurnUI();
+        if(b.moveEnergy<=0) advanceTurnPhase(p);
+      }
     }
-    if(held.angleUp) adjustAngleFor(p,p.facing===1?1.1:-1.1);
-    if(held.angleDown) adjustAngleFor(p,p.facing===1?-1.1:1.1);
+    if(b.turnPhase==='aim'){
+      if(held.angleUp) adjustAngleFor(p,1.1);
+      if(held.angleDown) adjustAngleFor(p,-1.1);
+    }
   }
   // horizontal con subida de pendientes
   let nx=Math.max(26,Math.min(W-26,p.x+p.vx));
@@ -2701,22 +3320,38 @@ function stepBattle(){
     if($('timerLabel').textContent!=String(t)) $('timerLabel').textContent=t;
     $('timerLabel').classList.toggle('urgent',t<=5);
     if(b.timeLeft<=0){ showBanner('¡Se acabó el tiempo!'); advanceTurn(); return; }
-    if(b.charging){
+    if(b.charging&&b.turnPhase==='fire'){
       b.power=Math.min(100,b.power+1.85);
       setPowerUI(b.power);
     }
   }
+  stepPickups();
   activePlayers().forEach(p=>{ if(!p.alive && p.deadT>0) p.deadT--; });
   if(b.phase==='over'){
     /* Solo se asientan partículas/textos: nadie recibe más daño. */
     activePlayers().forEach(p=>{ if(p.alive){ p.vx*=0.8; } });
-  } else activePlayers().forEach(stepPlayer);
+  } else { activePlayers().forEach(stepPlayer); collectPickups(); }
   // proyectiles con colisión barrida (segmento del frame completo)
   for(let i=b.projectiles.length-1;i>=0;i--){
     const pr=b.projectiles[i];
     pr.age++;
-    pr.vx+=b.wind*0.014;
-    pr.vy+=0.42;
+    if(pr.ageLimit&&pr.age>pr.ageLimit){ /* perdigón de escopeta que se apaga */
+      spawnParticles(pr.x,pr.y,3,{colors:['rgba(255,243,214,.7)'],speed:1,size:3,gravity:0});
+      b.projectiles.splice(i,1); continue;
+    }
+    if(pr.fuse!==undefined){
+      pr.fuse--;
+      if(pr.fuse<=0){
+        explode(pr.x,Math.min(pr.y,LIQUID_Y),pr.radius,pr.damage,pr.owner,pr.isSuper);
+        b.projectiles.splice(i,1); continue;
+      }
+      if(pr.resting) continue; /* granada/dinamita en el suelo esperando la mecha */
+    }
+    pr.vx+=b.wind*0.014*(pr.windFactor===undefined?1:pr.windFactor);
+    pr.vy+=(pr.gravity===undefined?0.42:pr.gravity);
+    if(pr.kind==='rocket'&&b.frame%2===0)
+      b.particles.push({x:pr.x,y:pr.y,vx:-pr.vx*0.08,vy:-pr.vy*0.08+0.4,life:22,maxLife:22,
+        size:6,color:'rgba(255,170,90,.85)',gravity:-0.02,drag:0.95,shape:'circle'});
     const x1=pr.prevX!==undefined?pr.prevX:pr.x;
     const y1=pr.prevY!==undefined?pr.prevY:pr.y;
     const x2=pr.x+pr.vx, y2=pr.y+pr.vy;
@@ -2744,8 +3379,40 @@ function stepBattle(){
     }
     if(bestT!==null){
       const hx=x1+(x2-x1)*bestT, hy=y1+(y2-y1)*bestT;
+      /* Granada y dinamita rebotan en terreno/plataformas hasta la mecha */
+      if(pr.bounce&&!hitPlayer&&hy<LIQUID_Y-2){
+        const sp=Math.hypot(pr.vx,pr.vy)||1;
+        pr.x=hx-pr.vx/sp*5; pr.y=hy-pr.vy/sp*5;
+        if(isSolid(hx,hy+7)&&pr.vy>0){
+          pr.vy=-pr.vy*0.52; pr.vx*=0.72;
+          if(Math.abs(pr.vy)<1.7){
+            pr.vy=0; pr.vx*=0.6;
+            const top=groundTopAt(pr.x);
+            if(top!==null) pr.y=top-9;
+            if(Math.abs(pr.vx)<0.7) pr.resting=true;
+          }
+        } else if(isSolid(hx+7,hy)||isSolid(hx-7,hy)){
+          pr.vx=-pr.vx*0.55; pr.vy*=0.85;
+        } else { pr.vy=-pr.vy*0.5; pr.vx*=0.8; }
+        pr.prevX=pr.x; pr.prevY=pr.y; pr.bounces=(pr.bounces||0)+1;
+        audio.tone(190,0.07,'square',0.025,130);
+        continue;
+      }
       if(hitPlayer) addText(hx,hy-34,'¡IMPACTO DIRECTO!','#ffd166');
-      explode(hx,Math.min(hy,LIQUID_Y),pr.radius,pr.damage,pr.owner,pr.isSuper);
+      explode(hx,Math.min(hy,LIQUID_Y),pr.radius,pr.damage,pr.owner,pr.isSuper,
+        pr.kind==='pellet'?{hitstop:0}:undefined);
+      if(pr.kind==='cluster'){ /* suelta 5 submuniciones */
+        for(let k=0;k<5;k++){
+          b.projectiles.push({
+            owner:pr.owner,bugId:pr.bugId,kind:'bomb',age:0,
+            x:hx,y:hy-14,prevX:hx,prevY:hy-14,ownerArmed:true,hitR:7,
+            gravity:0.42,windFactor:1,
+            vx:(k-2)*2.6+(Math.random()-0.5)*1.6,vy:-6.5-Math.random()*2.6,
+            radius:38,damage:20,isSuper:false
+          });
+        }
+        addText(hx,hy-52,'¡RACIMO!','#c79bff',true);
+      }
       b.projectiles.splice(i,1);
       continue;
     }
@@ -2794,6 +3461,48 @@ function ell(ctx,x,y,rx,ry,rot,fill,lw){
 function circ(ctx,x,y,r,fill,lw){ ell(ctx,x,y,r,r,0,fill,lw); }
 function drawProjectile(ctx,pr){
   const bug=bugById(pr.bugId);
+  if(pr.kind&&pr.kind!=='normal'){
+    const ang0=Math.atan2(pr.vy,pr.vx);
+    ctx.save(); ctx.translate(pr.x,pr.y);
+    ctx.strokeStyle=OUTLINE; ctx.lineWidth=3;
+    if(pr.kind==='grenade'||pr.kind==='bomb'){
+      circ(ctx,0,0,11,pr.kind==='bomb'?'#c79bff':'#4a7a2e',3);
+      ctx.fillStyle='#2e5c1e'; ctx.fillRect(-4,-16,8,7); ctx.strokeRect(-4,-16,8,7);
+      if(pr.fuse!==undefined&&pr.fuse<70&&Math.floor(pr.fuse/6)%2===0){
+        ctx.fillStyle='#ff5d5d'; ctx.beginPath(); ctx.arc(0,-18,4.4,0,Math.PI*2); ctx.fill();
+      }
+    } else if(pr.kind==='rocket'){
+      ctx.rotate(ang0);
+      ctx.fillStyle='#e8eef2'; ctx.beginPath();
+      ctx.moveTo(20,0); ctx.lineTo(4,-8); ctx.lineTo(-13,-8); ctx.lineTo(-13,8); ctx.lineTo(4,8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#ff5d5d'; ctx.beginPath();
+      ctx.moveTo(20,0); ctx.lineTo(6,-8); ctx.lineTo(6,8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ff7a45';
+      ctx.beginPath(); ctx.moveTo(-13,-8); ctx.lineTo(-22,-15); ctx.lineTo(-19,0); ctx.lineTo(-22,15); ctx.lineTo(-13,8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(-19,0,5.4,0,Math.PI*2); ctx.fill();
+    } else if(pr.kind==='cluster'){
+      circ(ctx,-6,3,9,'#8b4fd8',3); circ(ctx,7,3,9,'#c79bff',3); circ(ctx,0,-7,9,'#7c3aed',3);
+      ctx.fillStyle='#fff3d6'; ctx.beginPath(); ctx.arc(-2,-10,3,0,Math.PI*2); ctx.fill();
+    } else if(pr.kind==='dynamite'){
+      ctx.rotate(Math.sin(pr.age*0.22)*0.5);
+      [-9,0,9].forEach(x=>{
+        ctx.fillStyle='#d92b2b'; ctx.fillRect(x-4.4,-15,8.8,30);
+        ctx.strokeRect(x-4.4,-15,8.8,30);
+        ctx.fillStyle='#fff3d6'; ctx.fillRect(x-4.4,-3,8.8,6);
+      });
+      ctx.strokeStyle='#f5b942'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(0,-15); ctx.quadraticCurveTo(7,-24,13,-22); ctx.stroke();
+      if(Math.floor(pr.age/5)%2===0){
+        ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(14,-22,4.6,0,Math.PI*2); ctx.fill();
+      }
+    } else if(pr.kind==='pellet'){
+      circ(ctx,0,0,5.4,'#ffd166',2.4);
+    }
+    ctx.restore();
+    return;
+  }
   const ang=Math.atan2(pr.vy,pr.vx);
   const s=pr.isSuper?1.35:1;
   ctx.save(); ctx.translate(pr.x,pr.y); ctx.rotate(ang); ctx.scale(s,s);
@@ -2846,6 +3555,64 @@ function drawProjectile(ctx,pr){
   }
   ctx.restore();
 }
+function drawPickup(ctx,pk,now){
+  const w=WEAPONS[pk.weapon];
+  const bob=pk.landed?Math.sin(now*0.005+pk.sway)*2:0;
+  const x=pk.x, y=pk.y+bob;
+  ctx.save();
+  if(!pk.landed){ /* paracaídas */
+    ctx.fillStyle=w.color; ctx.strokeStyle=OUTLINE; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(x,y-44,36,19,0,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.beginPath(); ctx.ellipse(x,y-44,15,19,0,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(255,243,214,.9)'; ctx.lineWidth=2.2;
+    [[-32,-40,-15,-14],[32,-40,15,-14],[0,-46,0,-14]].forEach(l=>{
+      ctx.beginPath(); ctx.moveTo(x+l[0],y+l[1]); ctx.lineTo(x+l[2],y+l[3]); ctx.stroke();
+    });
+  }
+  /* brillo pulsante */
+  ctx.save(); ctx.globalAlpha=0.22+0.12*Math.sin(now*0.008+pk.sway);
+  ctx.fillStyle=w.color; ctx.beginPath(); ctx.arc(x,y,34,0,Math.PI*2); ctx.fill(); ctx.restore();
+  /* caja */
+  ctx.fillStyle='#8a5a2b'; ctx.strokeStyle=OUTLINE; ctx.lineWidth=3.2; ctx.lineJoin='round';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x-21,y-15,42,32,5); else ctx.rect(x-21,y-15,42,32);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle=w.color; ctx.fillRect(x-21,y-15,42,10);
+  ctx.strokeRect(x-21,y-15,42,10);
+  ctx.fillStyle=w.dark; ctx.fillRect(x-3,y-15,6,32);
+  /* icono del arma sobre la caja */
+  ctx.strokeStyle='#fff3d6'; ctx.fillStyle='#fff3d6'; ctx.lineWidth=3; ctx.lineCap='round';
+  if(pk.weapon==='grenade'){
+    ctx.beginPath(); ctx.arc(x,y+6,7.4,0,Math.PI*2); ctx.fill();
+    ctx.fillRect(x-2.4,y-6,4.8,5);
+  } else if(pk.weapon==='rocket'){
+    ctx.beginPath(); ctx.moveTo(x+11,y+2); ctx.lineTo(x-3,y-4); ctx.lineTo(x-8,y+2);
+    ctx.lineTo(x-3,y+9); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x-8,y+2); ctx.lineTo(x-14,y-3); ctx.lineTo(x-12,y+2);
+    ctx.lineTo(x-14,y+8); ctx.closePath(); ctx.fill();
+  } else if(pk.weapon==='cluster'){
+    [[-6,8],[6,8],[0,0]].forEach(o=>{ ctx.beginPath(); ctx.arc(x+o[0],y+o[1],5.4,0,Math.PI*2); ctx.fill(); });
+  } else if(pk.weapon==='dynamite'){
+    [-7,0,7].forEach(o=>ctx.fillRect(x+o-2.6,y-3,5.2,17));
+  } else { /* escopeta: abanico */
+    [-0.5,-0.25,0,0.25,0.5].forEach(a=>{
+      ctx.beginPath(); ctx.moveTo(x-9,y+5);
+      ctx.lineTo(x-9+Math.cos(a)*21,y+5+Math.sin(a)*21); ctx.stroke();
+    });
+  }
+  /* nombre del arma */
+  ctx.font='900 15px Inter, sans-serif';
+  const label=w.name, tw=ctx.measureText(label).width+18;
+  const ly=Math.max(6,y-(pk.landed?46:82));
+  ctx.fillStyle='rgba(8,26,36,.88)';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x-tw/2,ly,tw,23,11); else ctx.rect(x-tw/2,ly,tw,23);
+  ctx.fill(); ctx.strokeStyle=w.color; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.fillStyle=w.color; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(label,x,ly+12);
+  ctx.restore();
+}
 function renderBattle(now){
   const b=state.battle;
   const canvas=$('battleCanvas'), ctx=canvas.getContext('2d');
@@ -2859,6 +3626,7 @@ function renderBattle(now){
     drawCloud(ctx,cx,66+i*56,0.85,cloudColor,b.map&&b.map.moon?0.13:0.34);
   }
   if(b.terrain) ctx.drawImage(b.terrain,0,0);
+  if(b.pickups) b.pickups.forEach(pk=>drawPickup(ctx,pk,now));
 
   // líquido animado
   if(b.map){
@@ -2883,10 +3651,12 @@ function renderBattle(now){
   }
 
   const turnP=state.players[b.turn];
-  // trayectoria punteada al cargar
-  if(b.active&&b.phase==='aim'&&b.charging&&turnP.alive){
+  // trayectoria punteada: al apuntar con la palanquita (potencia de
+  // referencia) y al cargar el disparo (potencia real)
+  if(b.active&&b.phase==='aim'&&turnP.alive&&(b.turnPhase==='aim'||b.charging)){
     const rad=turnP.angle*Math.PI/180;
-    const speed=6.5+(b.power/100)*14.5;
+    const previewPower=b.charging?b.power:62;
+    const speed=6.5+(previewPower/100)*14.5;
     const org=weaponOrigin(turnP);
     let px=org.x, py=org.y;
     let vx=Math.cos(rad)*speed, vy=-Math.sin(rad)*speed;
@@ -2918,16 +3688,17 @@ function renderBattle(now){
     if(p.invuln>0 && Math.floor(now/90)%2===0) ctx.globalAlpha=0.45;
     const elevation=(p.facing===1?p.angle:180-p.angle)*Math.PI/180;
     const isTurn=b.active&&b.turn===i&&b.phase==='aim'&&p.alive;
+    const showWeapon=isTurn&&b.turnPhase!=='move';
     drawBug(ctx,p.bugId,p.x,p.y,{
       scale:1,facing:p.facing,time:now,phase:i*1.7,
       walk:p.walk,moving:p.moving,airborne:!p.grounded,vy:p.vy,
-      aim:elevation,weapon:isTurn,hurt:p.hurt,dead:!p.alive,shootT:p.shootT,
+      aim:elevation,weapon:showWeapon,hurt:p.hurt,dead:!p.alive,shootT:p.shootT,
       teamColor:isTeams()?teamInfo(p).color:null
     });
     ctx.globalAlpha=1;
     if(!p.alive) return;
-    // mira
-    if(isTurn){
+    // mira (solo apuntando o disparando; al mover no hay mira)
+    if(showWeapon){
       const rad=p.angle*Math.PI/180;
       const org2=weaponOrigin(p);
       const mx=org2.x+Math.cos(rad)*34, my=org2.y-Math.sin(rad)*34;
@@ -3007,6 +3778,39 @@ function bindHold(el,on,off){
   el.addEventListener('pointercancel',()=>{ if(off) off(); });
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
+/* Palanquita vertical arrastrable: arriba = mira alta, abajo = baja.
+   Devuelve la elevación 5°-85°; quien la usa valida turno y fase. */
+function bindLever(el,canUse,onElev){
+  if(!el) return;
+  let dragging=false;
+  const fromEvent=e=>{
+    const r=el.getBoundingClientRect();
+    const t=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+    return 5+(1-t)*80;
+  };
+  el.addEventListener('pointerdown',e=>{
+    if(!canUse()) return;
+    e.preventDefault(); audio.ensure();
+    dragging=true;
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    onElev(fromEvent(e));
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!dragging||!canUse()) return;
+    e.preventDefault();
+    onElev(fromEvent(e));
+  });
+  const end=()=>{ dragging=false; };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('keydown',e=>{
+    if(!canUse()) return;
+    const cur=parseFloat(el.getAttribute('aria-valuenow'))||45;
+    if(e.key==='ArrowUp'){ e.preventDefault(); onElev(Math.min(85,cur+2)); }
+    if(e.key==='ArrowDown'){ e.preventDefault(); onElev(Math.max(5,cur-2)); }
+  });
+}
 function initControls(){
   $('btnAudio').addEventListener('click',()=>{
     audio.enabled=!audio.enabled;
@@ -3084,16 +3888,32 @@ function initControls(){
     if(state.screen==='lobby') renderLobby();
     updateLocalBar(); broadcastState();
   });
-  bindHold($('padLeft'),()=>{ controlledPlayer(); state.held.left=true; },()=>state.held.left=false);
-  bindHold($('padRight'),()=>{ controlledPlayer(); state.held.right=true; },()=>state.held.right=false);
-  bindHold($('padAngleUp'),()=>{ controlledPlayer(); state.held.angleUp=true; },()=>state.held.angleUp=false);
-  bindHold($('padAngleDown'),()=>{ controlledPlayer(); state.held.angleDown=true; },()=>state.held.angleDown=false);
+  bindHold($('padLeft'),()=>{ if(controlledPlayer()) state.held.left=true; },()=>state.held.left=false);
+  bindHold($('padRight'),()=>{ if(controlledPlayer()) state.held.right=true; },()=>state.held.right=false);
   $('padJump').addEventListener('click',()=>{ audio.ensure(); tryJump(); });
+  $('padAdvance').addEventListener('click',()=>{
+    audio.ensure();
+    const p=controlledPlayer();
+    if(p) advanceTurnPhase(p);
+  });
+  $('padWeapon').addEventListener('click',()=>{
+    audio.ensure();
+    const p=controlledPlayer();
+    if(p) toggleWeaponFor(p);
+  });
+  bindLever($('localLever'),
+    ()=>{ const p=controlledPlayer(); return !!p&&state.battle.turnPhase==='aim'; },
+    elev=>{ const p=controlledPlayer(); if(p) setElevationFor(p,elev); });
+  [['mapModeVote','vote'],['mapModeRandom','random'],['mapModeHost','host']].forEach(pair=>{
+    $(pair[0]).addEventListener('click',()=>setMapMode(pair[1]));
+  });
   $('padSuper').addEventListener('click',()=>{
     audio.ensure();
     const b=state.battle;
     if(!controlledPlayer()) return; /* turno de un teléfono: su súper es suyo */
-    if(b.active && b.phase==='aim') fire(true); /* fire() avisa si falta carga */
+    if(b.active&&b.phase==='aim'&&b.turnPhase!=='fire')
+      showBanner('El súper se decide al disparar (fase 3) · súper al '+Math.floor(state.players[b.turn].superCharge)+'%');
+    else if(b.active && b.phase==='aim') fire(true); /* fire() avisa si falta carga */
     else if(b.active) showBanner('Espera a que se asiente el turno…');
   });
   bindHold($('padFire'),startCharge,releaseCharge);
@@ -3103,10 +3923,11 @@ function initControls(){
     const k=e.key;
     if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)) e.preventDefault();
     audio.ensure();
-    if(k==='ArrowLeft'){ controlledPlayer(); state.held.left=true; }
-    else if(k==='ArrowRight'){ controlledPlayer(); state.held.right=true; }
-    else if(k==='ArrowUp'){ controlledPlayer(); state.held.angleUp=true; }
-    else if(k==='ArrowDown'){ controlledPlayer(); state.held.angleDown=true; }
+    if(k==='ArrowLeft'){ if(controlledPlayer()) state.held.left=true; }
+    else if(k==='ArrowRight'){ if(controlledPlayer()) state.held.right=true; }
+    else if(k==='ArrowUp'){ if(controlledPlayer()) state.held.angleUp=true; }
+    else if(k==='ArrowDown'){ if(controlledPlayer()) state.held.angleDown=true; }
+    else if(k==='Enter'){ if(!e.repeat){ const p=controlledPlayer(); if(p) advanceTurnPhase(p); } }
     else if(k==='w'||k==='W'){ if(!e.repeat) tryJump(); }
     else if(k==='s'||k==='S'){ if(!e.repeat && state.battle.phase==='aim' && controlledPlayer()) fire(true); }
     else if(k===' '){ if(!e.repeat) startCharge(); }
@@ -3361,9 +4182,10 @@ function assignSlot(conn,msg){
   if(state.screen==='lobby') renderLobby(); else renderRoom();
   updateLocalBar(); renderHud(); broadcastState();
 }
-function remoteTurnPlayer(slot){
+function remoteTurnPlayer(slot,needPhase){
   const b=state.battle;
   if(!b.active || b.phase!=='aim' || b.turn!==slot) return null;
+  if(needPhase && b.turnPhase!==needPhase) return null; /* fuera de fase: ignorado */
   const p=state.players[slot];
   return (p.alive && p.source==='phone' && p.connected)?p:null;
 }
@@ -3389,6 +4211,14 @@ function handleRemoteMessage(conn,msg){
     if(state.screen==='lobby') renderLobby();
     updateLocalBar(); broadcastState(); return;
   }
+  if(msg.t==='vote'){
+    if(!inLobby || slot>=state.playerCount) return;
+    if(voteForMap(slot,msg.mapId)){
+      if(state.screen==='lobby') renderLobby();
+      broadcastState();
+    }
+    return;
+  }
   if(msg.t==='ready'){
     if(!inLobby || slot>=state.playerCount) return;
     p.ready=!!msg.ready;
@@ -3403,21 +4233,41 @@ function handleRemoteMessage(conn,msg){
       if(key==='fire' && state.battle.charging && state.battle.chargingBy===slot) fire(false);
       return;
     }
-    const tp=remoteTurnPlayer(slot);
-    if(!tp) return; /* fuera de turno no se sostiene nada */
+    const need=(key==='left'||key==='right')?'move'
+      :(key==='angleUp'||key==='angleDown')?'aim':'fire';
+    const tp=remoteTurnPlayer(slot,need);
+    if(!tp) return; /* fuera de turno o de fase no se sostiene nada */
     p.remoteHeld[key]=true;
     if(key==='fire' && !state.battle.charging) startChargeFor(tp);
     return;
   }
-  if(msg.t==='jump'){
+  if(msg.t==='advance'){ /* Apuntar → / Fijar mira → desde el control */
     const tp=remoteTurnPlayer(slot);
+    if(tp) advanceTurnPhase(tp);
+    return;
+  }
+  if(msg.t==='aim'){ /* palanquita: elevación 5-85, solo en fase 2 */
+    const tp=remoteTurnPlayer(slot,'aim');
+    if(tp&&typeof msg.elev==='number') setElevationFor(tp,msg.elev);
+    return;
+  }
+  if(msg.t==='weapon'){
+    const tp=remoteTurnPlayer(slot,'fire');
+    if(tp) toggleWeaponFor(tp);
+    return;
+  }
+  if(msg.t==='jump'){
+    const tp=remoteTurnPlayer(slot,'move');
     if(tp) jumpPlayer(tp);
     return;
   }
   if(msg.t==='super'){
     const tp=remoteTurnPlayer(slot);
     if(!tp) return;
-    if(tp.superCharge<100){
+    if(state.battle.turnPhase!=='fire'){
+      sendTo(conn,{t:'denied',superCharge:Math.floor(tp.superCharge),
+        msg:'El súper se decide al disparar (fase 3). Súper al '+Math.floor(tp.superCharge)+'%.'});
+    } else if(tp.superCharge<100){
       denySuper(tp); /* mismo candado que en PC: sin 100% no sale */
       sendTo(conn,{t:'denied',superCharge:Math.floor(tp.superCharge)});
     } else fire(true);
@@ -3429,7 +4279,11 @@ function snapshot(){
   return {
     t:'state', screen:state.screen, mode:state.mode, teams:isTeams(),
     playerCount:state.playerCount, mapId:state.mapId, mapName:mapById(state.mapId).name,
-    turn:b.turn, phase:b.phase, active:b.active, wind:b.wind,
+    mapMode:state.mapMode, mapVotes:state.mapVotes.slice(),
+    voteCounts:mapVoteCounts(), mapAnnouncement:state.mapAnnouncement,
+    turn:b.turn, phase:b.phase, turnPhase:b.turnPhase,
+    moveEnergy:Math.round(b.moveEnergy), selectedWeapon:b.selectedWeapon,
+    active:b.active, wind:b.wind,
     timeLeft:Math.max(0,Math.ceil(b.timeLeft)), power:Math.floor(b.power),
     charging:b.charging, chargingBy:b.chargingBy,
     banner:state.lastBanner?state.lastBanner.msg:'',
@@ -3439,7 +4293,7 @@ function snapshot(){
     players:state.players.map(p=>({
       id:p.id,label:p.label,name:p.name,bugId:p.bugId,team:p.team,
       ready:p.ready,connected:p.connected,source:p.source,
-      hp:p.hp,lifeIndex:p.lifeIndex,superCharge:Math.floor(p.superCharge),
+      hp:p.hp,lifeIndex:p.lifeIndex,superCharge:Math.floor(p.superCharge),weapon:p.weapon,
       alive:p.alive,angle:Math.round(p.angle)
     }))
   };
@@ -3527,11 +4381,34 @@ function initRemoteControls(){
   });
   bindRemoteHold($('rLeft'),'left');
   bindRemoteHold($('rRight'),'right');
-  bindRemoteHold($('rAngleUp'),'angleUp');
-  bindRemoteHold($('rAngleDown'),'angleDown');
   bindRemoteHold($('rFire'),'fire');
   $('rJump').addEventListener('click',()=>remoteSend({t:'jump'}));
   $('rSuper').addEventListener('click',()=>remoteSend({t:'super'}));
+  $('rAdvance').addEventListener('click',()=>remoteSend({t:'advance'}));
+  $('rWeapon').addEventListener('click',()=>remoteSend({t:'weapon'}));
+  $('remoteMapVote').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-vote-map]');
+    if(!btn||btn.disabled) return;
+    remoteSend({t:'vote',mapId:btn.dataset.voteMap});
+    if(navigator.vibrate) navigator.vibrate(35);
+  });
+  let lastAimSent=0;
+  bindLever($('rLever'),
+    ()=>{
+      const snap=net.remote.snapshot, slot=net.remote.slot;
+      return !!(snap&&snap.screen==='battle'&&snap.phase==='aim'&&
+        snap.turnPhase==='aim'&&snap.turn===slot);
+    },
+    elev=>{
+      const now=Date.now();
+      if(now-lastAimSent<28) return;
+      lastAimSent=now;
+      remoteSend({t:'aim',elev:Math.round(elev*10)/10});
+      /* respuesta inmediata en el propio control */
+      $('rAngleLabel').textContent=Math.round(elev)+'°';
+      $('rLeverKnob').style.top=(76-(elev-5)/80*52)+'%';
+      $('rLever').setAttribute('aria-valuenow',Math.round(elev));
+    });
   window.addEventListener('blur',releaseAllRemote);
   window.addEventListener('pagehide',releaseAllRemote);
 }
@@ -3651,6 +4528,7 @@ function handleControllerMessage(msg,timeout){
   if(msg.t==='welcome'){
     if(timeout) clearTimeout(timeout);
     r.slot=msg.slot; r.connected=true; r.everConnected=true;
+    document.body.classList.add('remote-connected');
     $('remoteJoinForm').classList.add('hidden');
     $('remoteMain').classList.remove('hidden');
     $('btnRemoteRetry').classList.add('hidden');
@@ -3663,6 +4541,7 @@ function handleControllerMessage(msg,timeout){
     if(timeout) clearTimeout(timeout);
     r.snapshot=msg;
     if(!r.connected){ r.connected=true; r.everConnected=true; }
+    document.body.classList.add('remote-connected');
     $('remoteJoinForm').classList.add('hidden');
     $('remoteMain').classList.remove('hidden');
     renderRemote(msg);
@@ -3685,7 +4564,7 @@ function handleControllerMessage(msg,timeout){
   }
   if(msg.t==='denied'){
     r.statusHoldUntil=Date.now()+4000; /* que la sincronización no borre el aviso */
-    setRemoteStatus('Súper al '+msg.superCharge+'% — aún no está listo. Carga haciendo daño a tus rivales.','err');
+    setRemoteStatus(msg.msg||('Súper al '+msg.superCharge+'% — aún no está listo. Carga haciendo daño a tus rivales.'),'err');
     const btn=$('rSuper');
     btn.classList.remove('denied'); void btn.offsetWidth; btn.classList.add('denied');
     setTimeout(()=>btn.classList.remove('denied'),500);
@@ -3702,6 +4581,7 @@ function renderRemote(snap){
   const me=snap.players[slot];
   const bug=bugById(me.bugId);
   const inBattle=snap.screen==='battle';
+  document.body.classList.toggle('remote-battle',inBattle);
   const myTurn=inBattle && snap.active && snap.phase==='aim' && snap.turn===slot && me.alive;
   if(Date.now()>(r.statusHoldUntil||0))
     setRemoteStatus('Conectado como '+me.label+(snap.teams?' del '+(me.team==='AZUL'?'Equipo Azul':'Equipo Rojo'):'')+' · sala '+r.code,'ok');
@@ -3725,7 +4605,7 @@ function renderRemote(snap){
 
   const turnP=snap.players[snap.turn];
   $('remoteMeta').innerHTML=
-    '<span>Mapa <strong>'+escapeHtml(snap.mapName)+'</strong></span>'+
+    '<span>Mapa <strong>'+escapeHtml(snap.mapMode==='vote'?'en votación':snap.mapMode==='random'?'aleatorio':snap.mapName)+'</strong></span>'+
     '<span>'+(snap.teams?'Equipos 2v2':snap.playerCount+' jugadores')+'</span>'+
     (inBattle?'<span>Viento <strong>'+(snap.wind===0?'calma':(snap.wind>0?'▶ +'+snap.wind:'◀ '+snap.wind))+'</strong></span>'+
       '<span>Tiempo <strong>'+snap.timeLeft+'s</strong></span>':'')+
@@ -3748,19 +4628,41 @@ function renderRemote(snap){
       $('remoteBugGrid').querySelectorAll('.bug-pick').forEach(btn=>
         drawBugInBox(btn.querySelector('canvas'),btn.dataset.bug,performance.now()));
     }
+    /* Votación de mapa desde el control */
+    $('remoteMapLabel').textContent=
+      snap.mapMode==='vote'?'Vota el mapa'
+      :snap.mapMode==='random'?'Mapa aleatorio al iniciar':'Mapa elegido en la PC';
+    const voteSig=snap.mapMode+'|'+(snap.mapVotes||[]).join(',')+'|'+snap.mapId+'|'+snap.playerCount;
+    if(voteSig!==r.voteSig){
+      r.voteSig=voteSig;
+      $('remoteMapVote').innerHTML=MAPS.map(m=>{
+        const votes=(snap.voteCounts&&snap.voteCounts[m.id])||0;
+        const mine=snap.mapMode==='vote'&&snap.mapVotes&&snap.mapVotes[slot]===m.id;
+        const hostPick=snap.mapMode==='host'&&snap.mapId===m.id;
+        return '<button type="button" class="remote-map-btn'+(mine||hostPick?' on':'')+'"'+
+          ' data-vote-map="'+m.id+'"'+(snap.mapMode!=='vote'?' disabled':'')+
+          ' style="box-shadow:inset 5px 0 0 '+m.grass+'">'+escapeHtml(m.name)+
+          '<small>'+(snap.mapMode==='vote'
+            ? '🗳 '+votes+' voto'+(votes===1?'':'s')+(mine?' · tu voto ✓':'')
+            : snap.mapMode==='random'?'🎲 puede salir al sortear'
+            : hostPick?'Elegido en la PC ✓':escapeHtml(m.desc))+'</small></button>';
+      }).join('');
+    }
     const readyBtn=$('btnRemoteReady');
     readyBtn.textContent=me.ready?'✓ Estás listo · toca para desmarcar':'Estoy listo';
     readyBtn.classList.toggle('leaf',!me.ready);
     readyBtn.classList.toggle('gold',me.ready);
     $('remoteLobbyNote').textContent=slot>=snap.playerCount
       ? 'La PC bajó la cantidad de jugadores y quedaste fuera por ahora. Si la vuelve a subir, recuperas tu lugar.'
-      : (snap.banner && Date.now()-snap.bannerAt<6000 ? snap.banner
-        : 'Cuando todos estén listos, la PC inicia la batalla. Mira la pantalla grande.');
+      : (snap.mapAnnouncement ? snap.mapAnnouncement
+        : snap.banner && Date.now()-snap.bannerAt<6000 ? snap.banner
+        : 'Vota el mapa, ponte listo y la PC inicia la batalla. Acuéstate en horizontal para jugar.');
     return;
   }
 
-  /* Batalla: solo mando */
+  /* Batalla: gamepad acostado, fases 1 Mueve → 2 Apunta → 3 Dispara */
   const banner=$('remoteTurnBanner');
+  const phase=snap.turnPhase||'move';
   if(snap.phase==='over'){
     banner.className='remote-turn mine';
     banner.textContent=(snap.winnerTitle||'¡Fin de la batalla!')+' '+(snap.winnerSubtitle||'');
@@ -3769,28 +4671,68 @@ function renderRemote(snap){
     banner.textContent='Estás fuera · turno de '+(turnP?turnP.label:'—')+'. Mira la PC.';
   } else if(myTurn){
     banner.className='remote-turn mine';
-    banner.textContent='¡ES TU TURNO, '+me.label+'! Muévete, apunta y dispara';
+    banner.textContent=phase==='move'?'¡TU TURNO! 1 · Muévete (energía contada)'
+      :phase==='aim'?'2 · Apunta con la palanquita y fija la mira'
+      :'3 · Mira fijada: carga y dispara';
   } else if(snap.phase==='flying'){
     banner.className='remote-turn';
     banner.textContent=snap.banner||'¡Disparo en el aire!';
   } else {
     banner.className='remote-turn';
-    banner.textContent='Turno de '+(turnP?turnP.label+' · '+bugById(turnP.bugId).name:'—')+' · espera tu turno';
+    banner.textContent='Turno de '+(turnP?turnP.label+' · '+bugById(turnP.bugId).name:'—')
+      +' · '+(PHASE_LABEL[phase]||'')+' · espera tu turno';
   }
-  const turnKey=snap.screen+'|'+snap.phase+'|'+snap.turn;
-  if(myTurn && r.prevTurnKey!==turnKey && navigator.vibrate) navigator.vibrate([90,50,90]);
+  const turnKey=snap.screen+'|'+snap.phase+'|'+snap.turn+'|'+phase;
+  if(myTurn && r.prevTurnKey!==turnKey && navigator.vibrate) navigator.vibrate([70,40,70]);
   r.prevTurnKey=turnKey;
   if(!myTurn) releaseAllRemote();
 
-  ['rLeft','rRight','rJump','rAngleUp','rAngleDown','rFire','rSuper'].forEach(id=>{
-    $(id).disabled=!myTurn;
+  const pills=$('rPhasePills'), order=TURN_PHASES.indexOf(phase);
+  pills.querySelectorAll('span').forEach(el=>{
+    const i=TURN_PHASES.indexOf(el.dataset.phase);
+    el.classList.toggle('on',snap.phase==='aim'&&i===order);
+    el.classList.toggle('done',snap.phase==='aim'&&i<order);
   });
-  $('rAngleLabel').textContent=(myTurn?me.angle:(turnP?turnP.angle:me.angle))+'°';
-  const power=myTurn?snap.power:0;
+  const energy=myTurn?Math.max(0,snap.moveEnergy||0):100;
+  $('rMoveFill').style.width=energy+'%';
+  $('rMoveLabel').textContent=energy+'%';
+  $('rMoveBar').classList.toggle('low',energy<=28);
+  $('rPadStatus').innerHTML=
+    '<strong>'+me.label+' · '+escapeHtml(bug.name)+'</strong> · '+
+    (me.alive?'♥'.repeat(3-me.lifeIndex)+' '+me.hp+' HP':'sin vidas')+
+    '<br>Mapa <strong>'+escapeHtml(snap.mapName)+'</strong> · Viento <strong>'+
+    (snap.wind===0?'calma':(snap.wind>0?'▶ +'+snap.wind:'◀ '+snap.wind))+'</strong>'+
+    ' · Tiempo <strong>'+snap.timeLeft+'s</strong>'+
+    '<br><span class="inv">'+(me.weapon?'🎁 '+escapeHtml(WEAPONS[me.weapon].name)+' en tu inventario':'Sin arma especial · recoge una caja al moverte')+'</span>';
+
+  const canMove=myTurn&&phase==='move';
+  const canAim=myTurn&&phase==='aim';
+  const canFire=myTurn&&phase==='fire';
+  ['rLeft','rRight','rJump'].forEach(id=>{ $(id).disabled=!canMove; });
+  const adv=$('rAdvance');
+  adv.disabled=!myTurn||phase==='fire';
+  adv.textContent=phase==='move'?'Apuntar →':phase==='aim'?'Fijar mira →':'Mira fijada ✓';
+  $('rFire').disabled=!canFire;
+  $('rLever').classList.toggle('locked',!canAim);
+  const elev=myTurn?(me.angle<=90?me.angle:180-me.angle)
+    :(turnP?(turnP.angle<=90?turnP.angle:180-turnP.angle):45);
+  if(document.activeElement!==$('rLever')){
+    $('rAngleLabel').textContent=elev+'°';
+    $('rLeverKnob').style.top=(76-(elev-5)/80*52)+'%';
+    $('rLever').setAttribute('aria-valuenow',elev);
+  }
+  const weaponBtn=$('rWeapon');
+  weaponBtn.disabled=!(canFire&&me.weapon);
+  weaponBtn.classList.toggle('special',!!me.weapon&&snap.selectedWeapon==='special');
+  weaponBtn.textContent=!me.weapon?'Sin arma especial'
+    :snap.selectedWeapon==='special'?'🎁 '+WEAPONS[me.weapon].name+' ✓'
+    :'Arma normal ✓ · 🎁 '+WEAPONS[me.weapon].name;
+  const power=canFire?snap.power:0;
   $('rPowerFill').style.width=power+'%';
   $('rPowerLabel').textContent=power+'%';
   const superBtn=$('rSuper');
-  const superReady=myTurn && me.superCharge>=100;
+  superBtn.disabled=!myTurn;
+  const superReady=canFire && me.superCharge>=100;
   superBtn.classList.toggle('ready',superReady);
   superBtn.textContent=superReady
     ? '¡Súper: '+bug.superName+'!'
