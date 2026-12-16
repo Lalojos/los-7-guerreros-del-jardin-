@@ -568,6 +568,143 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .battle-bar{gap:9px;font-size:13px}
   .phase-pills span{padding:4px 9px;font-size:12px}
   .move-bar{width:72px}
+  /* ---------- PANTALLA COMPLETA (teléfono) ---------- */
+  .remote-fs-row{display:flex;justify-content:flex-end;margin:0 0 10px}
+  .remote-fs-btn{padding:9px 16px;border-radius:999px;font-size:13.5px}
+  .pad-center .remote-fs-btn{width:100%}
+  .advance-btn.advance-hidden{visibility:hidden}
+  @media (orientation:landscape) and (max-height:560px){
+    body.remote-mode .remote-fs-row{margin:0 0 6px;flex:none}
+    body.remote-mode .remote-fs-btn{padding:6px 14px;font-size:12.5px;min-height:32px}
+    body.remote-mode.remote-battle .remote-fs-row{display:none}
+    body.remote-mode .pad-center .remote-fs-btn{padding:8px;font-size:13px;min-height:34px}
+    /* Centro del gamepad compacto: banner, estado, arma, súper y
+       pantalla completa caben acostado sin cortarse */
+    body.remote-mode .pad-center{gap:6px;justify-content:center}
+    body.remote-mode .pad-center .remote-turn{padding:9px 8px;font-size:14.5px}
+    body.remote-mode .pad-center .phase-pills span{padding:3px 9px;font-size:11.5px}
+    body.remote-mode .pad-status{padding:7px 9px;font-size:12px;line-height:1.4}
+    body.remote-mode .pad-center .weapon-btn{padding:9px 8px;font-size:13px}
+    body.remote-mode .pad-center .remote-super{margin-top:0;padding:10px 8px;font-size:13.5px}
+  }
+
+  /* ---------- LOBBY DENSO (PC): todo en una pantalla ----------
+     Dos columnas: a la izquierda mapas/jugadores/selector/empezar,
+     a la derecha la sala QR. Tarjetas compactas sin huecos. */
+  .lobby-main{min-width:0}
+  @media (max-width:1023px){
+    .lobby-cols{display:flex;flex-direction:column}
+    .lobby-cols .room-panel{order:-1}
+  }
+  @media (min-width:1024px){
+    body[data-screen="lobby"] .wrap{padding:8px 12px}
+    body[data-screen="lobby"] .topbar{margin-bottom:8px;gap:7px;flex-wrap:nowrap}
+    body[data-screen="lobby"] .topbar .btn{padding:7px 12px;font-size:12.5px;white-space:nowrap}
+    body[data-screen="lobby"] .mode-badge{padding:7px 12px;font-size:12.5px;white-space:nowrap}
+    .lobby{padding:12px 14px}
+    .lobby-top{align-items:center;flex-wrap:nowrap;gap:16px}
+    .lobby h2{font-size:21px;white-space:nowrap}
+    .lobby .sub{font-size:12.5px;margin-top:2px;max-width:520px;line-height:1.35}
+    .lobby-selectors{flex-direction:row;align-items:center;gap:8px;min-width:0;margin-left:auto}
+    .lobby-selectors .selector-label{white-space:nowrap}
+    .lobby-selectors .seg button{padding:8px 11px;font-size:12.5px;white-space:nowrap}
+    .lobby-selectors .count-seg button{flex:none;padding:9px 12px;font-size:13px}
+    .lobby-selectors .mode-note{display:none}
+    .lobby-cols{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:12px;margin-top:10px;align-items:stretch}
+    .lobby-main{display:flex;flex-direction:column;gap:7px}
+    .lobby-main .section-label{margin:2px 0 0;font-size:11px}
+    .lobby-main .map-mode-row{margin:0;flex-wrap:nowrap;gap:12px}
+    .lobby-main .map-mode-row .seg button{padding:7px 13px;font-size:12.5px;white-space:nowrap}
+    .map-mode-note{font-size:12px;line-height:1.35}
+    .map-grid{gap:8px}
+    .map-card{padding:6px;border-radius:13px}
+    .map-card canvas{height:52px;aspect-ratio:auto}
+    .map-card .map-name{font-size:12.5px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .map-card .map-desc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vote-badge{margin-top:4px;padding:2px 8px;font-size:11px}
+    .map-announce{margin:0;padding:7px 12px;font-size:12.5px}
+    .players-grid{gap:8px}
+    .players-grid.count-2{grid-template-columns:repeat(2,minmax(0,400px));justify-content:start}
+    .player-card{display:grid;grid-template-columns:62px minmax(0,1fr) auto;column-gap:10px;
+      align-items:center;text-align:left;padding:8px 10px;border-radius:14px}
+    .player-card canvas{grid-column:1;grid-row:1/6;height:66px;margin:0;justify-self:center}
+    .player-card .player-tag{grid-column:2;grid-row:1;justify-self:start;padding:2px 10px;font-size:12px}
+    .player-card .bug-name{grid-column:2;grid-row:2;margin:0;font-size:15px;line-height:1.15}
+    .player-card>:nth-child(4){grid-column:2;grid-row:3}
+    .player-card .lives{grid-column:2;grid-row:4;margin:0;font-size:12px}
+    .player-card>:nth-child(6){grid-column:2;grid-row:5}
+    .player-card .bug-species{font-size:11.5px;margin:0;line-height:1.3}
+    .player-card .ready-tag{grid-column:3;grid-row:1/3;margin:0;white-space:nowrap;align-self:center}
+    .player-card .team-tag{grid-column:3;grid-row:3/6;margin:0;text-align:center;align-self:center}
+    .players-grid.count-4 .player-card{grid-template-columns:48px minmax(0,1fr)}
+    .players-grid.count-4 .player-card canvas{height:54px}
+    .players-grid.count-4 .player-card .bug-name{font-size:13.5px}
+    .players-grid.count-4 .player-card .ready-tag{grid-column:2;grid-row:6;justify-self:start}
+    .players-grid.count-4 .player-card .team-tag{grid-column:2;grid-row:7;justify-self:start}
+    .local-pick{margin:0;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;
+      gap:5px 12px;align-items:center}
+    .local-pick-head{grid-column:1;flex-wrap:nowrap;gap:12px;align-items:center;min-width:0}
+    .local-pick-title{font-size:14.5px;white-space:nowrap}
+    .local-pick-note{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .local-bug-grid{grid-column:1/-1;grid-row:2;margin:0;gap:6px}
+    .local-bug-grid .bug-pick{padding:4px 2px 3px;border-radius:11px}
+    .local-bug-grid .bug-pick canvas{height:38px}
+    .local-bug-grid .bug-pick span{font-size:10.5px;margin-top:1px}
+    .local-bug-grid .bug-pick .taken{font-size:10px}
+    .local-pick .ready-btn{grid-column:2;grid-row:1;width:auto;max-width:none;margin:0;
+      padding:10px 16px;font-size:13.5px;white-space:nowrap}
+    .lobby-foot{margin:0;flex-wrap:nowrap;gap:14px}
+    .lobby-tip{font-size:12px;line-height:1.4;max-width:640px}
+    .start-btn{font-size:16px;padding:13px 26px;white-space:nowrap}
+    /* Sala QR en la columna derecha, compacta */
+    .lobby-cols .room-panel{margin:0;padding:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .room-grid>*{min-width:0}
+    .room-head{flex-direction:column;align-items:stretch;gap:8px}
+    .room-head h3{font-size:15px}
+    .room-head p{font-size:12px;line-height:1.4}
+    .room-head .btn{padding:10px 14px}
+    .lobby-cols .room-panel:has(#roomGrid.hidden){justify-content:center}
+    .lobby-cols .room-panel:has(#roomGrid.hidden) .room-head{text-align:center}
+    .room-grid{grid-template-columns:1fr;gap:9px;margin-top:10px}
+    .qr-box{min-height:0;padding:8px}
+    .qr-box canvas{width:154px;height:154px}
+    .qr-box .qr-empty{padding:10px 6px;font-size:12.5px}
+    .room-code{font-size:27px;text-align:center}
+    .room-status{font-size:12.5px;margin-top:5px;text-align:center}
+    .room-url-row{margin-top:8px;flex-wrap:nowrap}
+    .room-url-row input{padding:9px 11px;font-size:12.5px;min-width:0;flex:1 1 0}
+    .room-url-row .btn{padding:9px 10px;font-size:12px;max-width:118px;line-height:1.25}
+    .join-link{font-size:11px;margin-top:6px;line-height:1.4}
+    .slot-rows{gap:6px;margin-top:9px}
+    .slot-row{padding:6px 9px;gap:8px;border-radius:11px}
+    .slot-row .slot-state{font-size:12px;min-width:0}
+    .slot-row .btn{padding:7px 10px;font-size:11.5px;max-width:132px;line-height:1.25}
+  }
+  /* Laptop baja (1366×768 con barra del navegador): aún más denso */
+  @media (min-width:1024px) and (max-height:830px){
+    body[data-screen="lobby"] .topbar{margin-bottom:6px}
+    .lobby{padding:10px 12px}
+    .lobby-main{gap:6px}
+    .start-btn{padding:11px 24px}
+    .lobby .sub{display:none}
+    .map-card canvas{height:42px}
+    .map-card .map-desc{display:none}
+    .player-card canvas{height:56px}
+    .player-card>:nth-child(4){display:none}
+    .local-bug-grid .bug-pick canvas{height:32px}
+    .qr-box canvas{width:96px;height:96px}
+    .join-link{display:none}
+    .room-head p{display:none}
+    .room-head .btn{padding:8px 12px}
+    .room-code{font-size:22px}
+    .room-status{font-size:12px}
+    .room-url-row input,.room-url-row .btn{padding:7px 9px}
+    .slot-row{padding:5px 8px}
+    .slot-row .btn{padding:6px 8px;font-size:11px}
+    .map-card canvas{height:38px}
+    .player-card canvas{height:50px}
+  }
+
 </style>
 </head>
 <body>
@@ -581,7 +718,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <button class="btn gold" id="btnRoom" type="button">Sala QR · teléfonos</button>
     <button class="btn" id="btnJoinMode" type="button">Soy un teléfono</button>
     <button class="btn" id="btnHow" type="button">Cómo jugar</button>
-    <button class="btn" id="btnFullscreen" type="button">Pantalla completa</button>
+    <button class="btn" id="btnFullscreen" type="button" data-fullscreen-btn>Pantalla completa</button>
     <button class="btn" id="btnAudio" type="button">Sonido: sí</button>
     <button class="btn" id="btnMusic" type="button">Música: sí</button>
     <button class="btn" id="btnGoIntro" type="button">Guerreros</button>
@@ -595,7 +732,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <h3>PC como pantalla + teléfonos como control (QR)</h3>
       <ul>
         <li>Abre el juego en la <strong>PC o TV</strong> y pulsa <strong>Sala QR · teléfonos</strong>. Pega el <strong>enlace público del juego</strong> en el campo de la sala y aparece el QR grande con su código de sala.</li>
-        <li>Cada quien escanea el QR con su teléfono (no necesita Muse ni instalar nada), elige su guerrero, vota el mapa, marca <strong>Listo</strong> y su teléfono queda como su mando. <strong>Acostado, en horizontal</strong>, se ve como control de juego: cruceta a la izquierda, palanquita de mira y disparo a la derecha.</li>
+        <li>Cada quien escanea el QR con su teléfono (no necesita Muse ni instalar nada), elige su guerrero, vota el mapa, marca <strong>Listo</strong> y su teléfono queda como su mando. <strong>Acostado, en horizontal</strong>, se ve como control de juego: cruceta a la izquierda, palanquita de mira y disparo a la derecha. Al primer toque el teléfono intenta entrar a <strong>pantalla completa</strong> solo; también hay botón para eso en el mando.</li>
         <li>La batalla se ve solo en la PC. Pueden mezclarse teléfonos y jugadores en la misma pantalla (marca un jugador como «En esta pantalla»).</li>
         <li>Si el QR no carga, en el teléfono abre el enlace del juego, pulsa <strong>Soy un teléfono</strong> y teclea el código de sala.</li>
       </ul>
@@ -613,9 +750,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </ul>
       <h3>Controles</h3>
       <ul>
-        <li><strong>Turno por fases:</strong> <strong>1 Mueve</strong> con energía contada (saltar gasta una parte; al agotarse o pulsar «Apuntar» ya no te mueves) → <strong>2 Apunta</strong> una sola vez con la palanquita vertical y pulsa «Fijar mira» (la palanca se apaga) → <strong>3 Dispara</strong>: solo potencia, arma y súper. Si se acaba el tiempo en cualquier fase, pierdes el turno.</li>
+        <li><strong>Turno en dos fases:</strong> <strong>1 Mueve</strong> con energía contada (saltar gasta una parte; al agotarse o pulsar «Apuntar» ya no te mueves) → <strong>2 Apunta y dispara</strong>: la palanquita vertical ajusta el ángulo libremente, eliges arma o súper y mantienes <strong>DISPARAR</strong> para cargar la potencia; al soltar, el tiro sale con el ángulo que tengas en ese momento. Nada de fijar la mira: calcula altura y potencia como en Worms. Si se acaba el tiempo, pierdes el turno.</li>
         <li><strong>En esta pantalla (sin QR):</strong> la barra compacta bajo la batalla sigue las mismas fases. Si el turno es de un teléfono, solo avisa de quién es el turno.</li>
-        <li><strong>Teclado:</strong> ◀ ▶ mover, W saltar, <strong>Enter</strong> avanza de fase, ▲ ▼ mira en la fase de apuntar, mantén Espacio para cargar y S para el súper al disparar.</li>
+        <li><strong>Teclado:</strong> ◀ ▶ mover, W saltar, <strong>Enter</strong> pasa a apuntar, ▲ ▼ o W/S ajustan el ángulo (también mientras cargas), mantén Espacio para cargar la potencia y suelta para disparar, Q lanza el súper.</li>
         <li><strong>Mapas:</strong> en el lobby se elige por <strong>votación</strong> (cada teléfono vota desde su control y los locales en la PC; empate = sorteo entre empatados), <strong>aleatorio</strong> o <strong>elegido en PC</strong>. Todos los mapas tienen plataformas flotantes destructibles y al reaparecer caes en un punto seguro al azar.</li>
         <li><strong>Cajas de armas:</strong> caen con paracaídas en el terreno y las plataformas. Recógelas caminando o saltando en la fase de mover y úsalas al disparar: granada que rebota, cohete recto, bomba racimo, dinamita enorme o escopeta en abanico. Solo llevas un arma especial a la vez y se consume al usarla.</li>
         <li>La música («Mandibles of Glory») arranca con tu primer toque o tecla; puedes pausarla con el botón <strong>Música: sí/no</strong> de arriba, separado de los efectos.</li>
@@ -682,33 +819,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         </div>
 
-        <div class="room-panel" id="roomPanel">
-          <div class="room-head">
-            <div>
-              <h3>PC pantalla · teléfonos control</h3>
-              <p>Crea la sala y cada jugador escanea el QR con su teléfono: elige guerrero, se pone listo y juega desde su propio mando. También puedes mezclar teléfonos con jugadores en esta pantalla.</p>
-            </div>
-            <button class="btn gold" id="btnCreateRoom" type="button">Crear sala con QR</button>
-          </div>
-          <div class="room-grid hidden" id="roomGrid">
-            <div class="qr-box" id="qrBox">
-              <canvas id="qrCanvas" width="232" height="232" aria-label="Código QR para unirse a la sala"></canvas>
-              <div class="qr-empty hidden" id="qrEmpty">Pega abajo el enlace público del juego para generar el QR que escanean los teléfonos.</div>
-            </div>
-            <div>
-              <div class="room-code"><small>CÓDIGO DE SALA</small><span id="roomCode">------</span></div>
-              <div class="room-status" id="roomStatus">Creando sala…</div>
-              <div class="room-url-row">
-                <input id="publicUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-                  value="https://lalojos.github.io/los-7-guerreros-del-jardin-/" placeholder="Enlace público del juego (https://…)" aria-label="Enlace público del juego">
-                <button class="btn" id="btnCopyJoin" type="button">Copiar enlace de unión</button>
-              </div>
-              <div class="join-link" id="joinLinkText"></div>
-              <div class="slot-rows" id="slotRows"></div>
-            </div>
-          </div>
-        </div>
-
+        <div class="lobby-cols">
+        <div class="lobby-main">
         <div class="section-label">Escenario · plataformas flotantes en todos</div>
         <div class="map-mode-row">
           <div class="seg" role="group" aria-label="Cómo se elige el mapa">
@@ -738,6 +850,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <p class="lobby-tip"><strong>Para cambiar un guerrero en esta pantalla:</strong> toca su tarjeta y elige otro bicho justo debajo. Quien entre por QR elige y dispara desde su propio teléfono.</p>
           <button class="btn leaf start-btn" id="btnStartBattle" type="button">¡A luchar!</button>
         </div>
+        </div>
+        <div class="room-panel" id="roomPanel">
+          <div class="room-head">
+            <div>
+              <h3>PC pantalla · teléfonos control</h3>
+              <p>Crea la sala y cada jugador escanea el QR con su teléfono: elige guerrero, se pone listo y juega desde su propio mando. También puedes mezclar teléfonos con jugadores en esta pantalla.</p>
+            </div>
+            <button class="btn gold" id="btnCreateRoom" type="button">Crear sala con QR</button>
+          </div>
+          <div class="room-grid hidden" id="roomGrid">
+            <div class="qr-box" id="qrBox">
+              <canvas id="qrCanvas" width="232" height="232" aria-label="Código QR para unirse a la sala"></canvas>
+              <div class="qr-empty hidden" id="qrEmpty">Pega abajo el enlace público del juego para generar el QR que escanean los teléfonos.</div>
+            </div>
+            <div>
+              <div class="room-code"><small>CÓDIGO DE SALA</small><span id="roomCode">------</span></div>
+              <div class="room-status" id="roomStatus">Creando sala…</div>
+              <div class="room-url-row">
+                <input id="publicUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                  value="https://lalojos.github.io/los-7-guerreros-del-jardin-/" placeholder="Enlace público del juego (https://…)" aria-label="Enlace público del juego">
+                <button class="btn" id="btnCopyJoin" type="button">Copiar enlace de unión</button>
+              </div>
+              <div class="join-link" id="joinLinkText"></div>
+              <div class="slot-rows" id="slotRows"></div>
+            </div>
+          </div>
+        </div>
+        </div>
       </section>
 
       <!-- BATALLA -->
@@ -749,7 +889,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <span id="turnName">Caparazón</span>
             <span class="battle-map-label" id="battleMapLabel"></span>
             <span class="phase-pills" id="phasePills" aria-label="Fase del turno">
-              <span data-phase="move">1 Mueve</span><span data-phase="aim">2 Apunta</span><span data-phase="fire">3 Dispara</span>
+              <span data-phase="move">1 Mueve</span><span data-phase="aim">2 Apunta y dispara</span>
             </span>
             <span class="move-meter" id="moveMeter">ENERGÍA
               <span class="move-bar" id="moveBar"><i id="moveFill"></i></span><strong id="moveLabel">100%</strong>
@@ -800,7 +940,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <div class="power-bar"><i id="powerFill"></i></div>
               <button class="btn fire fire-btn" id="padFire" type="button">Mantén para disparar</button>
             </div>
-            <p class="keys-hint local-keys">Teclado: <b>◀</b><b>▶</b> mover · <b>W</b> saltar · <b>Enter</b> avanzar fase · <b>▲</b><b>▼</b> mira · mantén <b>Espacio</b> para cargar · <b>S</b> súper</p>
+            <p class="keys-hint local-keys">Teclado: <b>◀</b><b>▶</b> mover · <b>W</b> saltar · <b>Enter</b> apuntar · <b>▲</b><b>▼</b> o <b>W</b>/<b>S</b> ángulo · mantén <b>Espacio</b> y suelta para disparar · <b>Q</b> súper</p>
           </div>
         </div>
       </section>
@@ -813,6 +953,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="remote-card">
       <h2>Tu mando del jardín</h2>
       <p class="sub">La batalla se ve en la PC. Este teléfono es solo tu control: acuéstate, en horizontal, como gamepad.</p>
+      <div class="remote-fs-row"><button class="btn gold remote-fs-btn" type="button" data-fullscreen-btn data-remote-fullscreen>Pantalla completa</button></div>
       <div id="rotateNotice"><span class="phone-icon" aria-hidden="true"></span><span>Gira tu teléfono y acuéstalo en horizontal: así se juega como control de juego, con los pulgares.</span></div>
       <div class="remote-status" id="remoteStatus">Escribe el código de sala que muestra la PC.</div>
 
@@ -872,7 +1013,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <section class="pad-center" aria-label="Estado del turno">
               <div class="remote-turn" id="remoteTurnBanner">Esperando…</div>
               <span class="phase-pills" id="rPhasePills">
-                <span data-phase="move">1 Mueve</span><span data-phase="aim">2 Apunta</span><span data-phase="fire">3 Dispara</span>
+                <span data-phase="move">1 Mueve</span><span data-phase="aim">2 Apunta y dispara</span>
               </span>
               <span class="move-meter">ENERGÍA
                 <span class="move-bar" id="rMoveBar"><i id="rMoveFill"></i></span><strong id="rMoveLabel">100%</strong>
@@ -880,9 +1021,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <div class="pad-status" id="rPadStatus">—</div>
               <button class="btn weapon-btn" id="rWeapon" type="button">Arma normal</button>
               <button class="btn gold super-btn remote-super" id="rSuper" type="button">Súper poder (0%)</button>
+              <button class="btn remote-fs-btn" type="button" data-fullscreen-btn data-remote-fullscreen>Pantalla completa</button>
             </section>
             <section class="pad-side" aria-label="Mira y disparo">
-              <div class="cb-label">2 · Palanquita de mira · <strong id="rAngleLabel">45°</strong></div>
+              <div class="cb-label">2 · Mira y disparo · <strong id="rAngleLabel">45°</strong></div>
               <div class="pad-fire-zone">
                 <div class="lever-wrap">
                   <div class="lever locked" id="rLever" role="slider" aria-label="Palanquita de mira" aria-valuemin="5" aria-valuemax="85" aria-valuenow="45" tabindex="0">
@@ -892,7 +1034,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
                 <div class="pad-fire-main">
                   <div class="power-box">
-                    <div class="power-head"><span>3 · POTENCIA</span><strong id="rPowerLabel">0%</strong></div>
+                    <div class="power-head"><span>POTENCIA</span><strong id="rPowerLabel">0%</strong></div>
                     <div class="power-bar"><i id="rPowerFill"></i></div>
                   </div>
                   <button class="btn fire fire-btn remote-fire" id="rFire" type="button">Mantén para disparar</button>
@@ -983,8 +1125,8 @@ const WEAPON_IDS=Object.keys(WEAPONS);
 const weaponById=id=>WEAPONS[id]||null;
 /* Presupuesto de movimiento por turno: ~5 s caminando; saltar gasta 18. */
 const MOVE_MAX=100, MOVE_DRAIN=100/(5*60), JUMP_COST=18;
-const TURN_PHASES=['move','aim','fire'];
-const PHASE_LABEL={move:'1 Mueve',aim:'2 Apunta',fire:'3 Dispara'};
+const TURN_PHASES=['move','aim'];
+const PHASE_LABEL={move:'1 Mueve',aim:'2 Apunta y dispara'};
 
 /* ============================================================
    ARTE — DOS SISTEMAS SEPARADOS
@@ -2559,24 +2701,27 @@ function updateLocalBar(){
   tag.style.background=displayColor(turnP);
   const phaseHint=b.phase!=='aim'?'disparo en curso…'
     : b.turnPhase==='move'?'muévete con energía contada'
-    : b.turnPhase==='aim'?'apunta con la palanquita'
-    : 'mira fijada: carga y dispara';
+    : 'calcula ángulo y potencia: mantén DISPARAR y suelta';
   $('localTurnName').textContent=bug.name+(isTeams()?' · '+teamInfo(turnP).name:'')
     +' · '+(b.phase==='aim'?PHASE_LABEL[b.turnPhase]:phaseHint);
   const inTurn=b.phase==='aim'&&turnP.alive;
   ['padLeft','padRight','padJump'].forEach(id=>{ $(id).disabled=!(inTurn&&b.turnPhase==='move'); });
   const adv=$('padAdvance');
-  adv.disabled=!inTurn||b.turnPhase==='fire';
-  adv.textContent=b.turnPhase==='move'?'Apuntar →':b.turnPhase==='aim'?'Fijar mira →':'Mira fijada ✓';
-  $('padFire').disabled=!(inTurn&&b.turnPhase==='fire');
+  /* Sin botón de fijar: «Apuntar →» solo existe para cerrar el
+     movimiento; al apuntar desaparece y se dispara directo. */
+  adv.disabled=!inTurn||b.turnPhase!=='move';
+  adv.textContent='Apuntar →';
+  adv.classList.toggle('advance-hidden',b.turnPhase!=='move');
+  adv.setAttribute('aria-hidden',b.turnPhase!=='move'?'true':'false');
+  $('padFire').disabled=!(inTurn&&b.turnPhase==='aim');
   const weaponBtn=$('padWeapon');
-  weaponBtn.disabled=!(inTurn&&b.turnPhase==='fire'&&turnP.weapon);
+  weaponBtn.disabled=!(inTurn&&b.turnPhase==='aim'&&turnP.weapon);
   weaponBtn.classList.toggle('special',!!turnP.weapon&&b.selectedWeapon==='special');
   weaponBtn.textContent=!turnP.weapon?'Sin arma especial'
     : b.selectedWeapon==='special'?'🎁 '+WEAPONS[turnP.weapon].name+' ✓'
     : 'Arma normal ✓ · 🎁 '+WEAPONS[turnP.weapon].name;
   const superBtn=$('padSuper');
-  const ready=inTurn&&b.turnPhase==='fire'&&turnP.superCharge>=100;
+  const ready=inTurn&&b.turnPhase==='aim'&&turnP.superCharge>=100;
   superBtn.disabled=false; /* nunca muerto: al tocarlo avisa cuánto falta o en qué fase va */
   superBtn.setAttribute('aria-disabled',ready?'false':'true');
   superBtn.classList.toggle('ready',ready);
@@ -2822,23 +2967,20 @@ function showBanner(msg){
   bannerTimeout=setTimeout(()=>el.classList.remove('show'),2100);
   if(typeof broadcastState==='function') broadcastState();
 }
-/* --- Turno por fases: 1 Mueve (energía contada) → 2 Apunta
-   (palanquita, una sola vez) → 3 Dispara (potencia/arma/súper).
-   El host valida la fase en cada input local y remoto. --- */
+/* --- Turno en dos fases: 1 Mueve (energía contada) → 2 Apunta
+   y dispara: ángulo libre con la palanquita + potencia cargando
+   DISPARAR; al soltar sale el tiro con el ángulo de ese momento.
+   Sin fijar mira. El host valida la fase en cada input. --- */
 function elevationOf(p){ return p.facing===1?p.angle:180-p.angle; }
 function advanceTurnPhase(p){
   const b=state.battle;
   if(!b.active||b.phase!=='aim'||!p||b.turn!==p.id||!p.alive) return false;
   if(b.turnPhase==='move'){
     b.turnPhase='aim';
-    addText(p.x,p.y-140,'2 · ¡A APUNTAR!','#9adcff');
-    audio.tone(520,0.1,'square',0.04,780);
-  } else if(b.turnPhase==='aim'){
-    b.turnPhase='fire';
     b.selectedWeapon=p.weapon?'special':'normal';
-    addText(p.x,p.y-140,'3 · ¡MIRA FIJADA!','#ffd166');
-    audio.tone(780,0.12,'square',0.045,1040);
-  } else return false;
+    addText(p.x,p.y-140,'2 · ¡APUNTA Y DISPARA!','#9adcff');
+    audio.tone(520,0.1,'square',0.04,780);
+  } else return false; /* en fase 2 ya no se avanza: se dispara */
   clearAllHeld(); /* nada sostenido cruza de fase */
   updateLocalBar(); updateTurnUI();
   if(typeof broadcastState==='function') broadcastState();
@@ -2846,7 +2988,7 @@ function advanceTurnPhase(p){
 }
 function toggleWeaponFor(p){
   const b=state.battle;
-  if(!b.active||b.phase!=='aim'||b.turnPhase!=='fire'||!p||b.turn!==p.id||!p.alive) return false;
+  if(!b.active||b.phase!=='aim'||b.turnPhase!=='aim'||!p||b.turn!==p.id||!p.alive) return false;
   if(!p.weapon){ showBanner(p.label+' no lleva arma especial: recoge una caja al moverte'); return false; }
   b.selectedWeapon=b.selectedWeapon==='special'?'normal':'special';
   updateLocalBar(); updateTurnUI();
@@ -3072,8 +3214,8 @@ function denySuper(p){
 }
 function fire(isSuper){
   const b=state.battle;
-  /* Solo en la fase 3: ni mover ni apuntar ya, solo disparar. */
-  if(!b.active||b.phase!=='aim'||b.turnPhase!=='fire') return;
+  /* Solo en la fase 2: el tiro sale con el ángulo actual. */
+  if(!b.active||b.phase!=='aim'||b.turnPhase!=='aim') return;
   const p=state.players[b.turn];
   if(!p.alive) return;
   /* Candado raíz: ningún camino (tecla S, botón del mando o clic) puede
@@ -3161,8 +3303,9 @@ function jumpPlayer(p){
   if(b.moveEnergy<=0) advanceTurnPhase(p);
 }
 function tryJump(){ jumpPlayer(controlledPlayer()); }
-/* La mira solo se mueve en la fase 2, con la palanquita o ▲▼.
-   Al fijarla (fase 3) ya no hay forma de cambiar el ángulo. */
+/* La mira se mueve libre en la fase 2, con la palanquita o ▲▼,
+   incluso mientras se carga la potencia: ángulo y potencia se
+   combinan hasta el instante de soltar el disparo. */
 function setElevationFor(p,elev){
   const b=state.battle;
   if(!p||!b.active||b.phase!=='aim'||b.turnPhase!=='aim'||b.turn!==p.id) return false;
@@ -3178,7 +3321,7 @@ function adjustAngleFor(p,delta){
 function adjustAngle(delta){ adjustAngleFor(controlledPlayer(),delta); }
 function startChargeFor(p){
   const b=state.battle;
-  if(!p||!b.active||b.phase!=='aim'||b.turnPhase!=='fire'||b.turn!==p.id) return;
+  if(!p||!b.active||b.phase!=='aim'||b.turnPhase!=='aim'||b.turn!==p.id) return;
   b.charging=true; b.chargingBy=p.id; b.power=0;
 }
 function startCharge(){ startChargeFor(controlledPlayer()); }
@@ -3320,7 +3463,7 @@ function stepBattle(){
     if($('timerLabel').textContent!=String(t)) $('timerLabel').textContent=t;
     $('timerLabel').classList.toggle('urgent',t<=5);
     if(b.timeLeft<=0){ showBanner('¡Se acabó el tiempo!'); advanceTurn(); return; }
-    if(b.charging&&b.turnPhase==='fire'){
+    if(b.charging&&b.turnPhase==='aim'){
       b.power=Math.min(100,b.power+1.85);
       setPowerUI(b.power);
     }
@@ -3708,6 +3851,17 @@ function renderBattle(now){
       ctx.moveTo(mx-16,my); ctx.lineTo(mx-6,my); ctx.moveTo(mx+6,my); ctx.lineTo(mx+16,my);
       ctx.moveTo(mx,my-16); ctx.lineTo(mx,my-6); ctx.moveTo(mx,my+6); ctx.lineTo(mx,my+16);
       ctx.stroke();
+      // ángulo actual junto a la mira, para calcular el tiro
+      const elevTxt=Math.round(p.facing===1?p.angle:180-p.angle)+'°';
+      ctx.font='900 18px Inter, sans-serif';
+      const etw=ctx.measureText(elevTxt).width+18;
+      const ex=Math.max(etw/2+4,Math.min(W-etw/2-4,mx)), ey=Math.max(20,my-34);
+      ctx.fillStyle='rgba(8,26,36,.88)';
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(ex-etw/2,ey-14,etw,28,14); else ctx.rect(ex-etw/2,ey-14,etw,28);
+      ctx.fill(); ctx.strokeStyle='#ffd166'; ctx.lineWidth=2.2; ctx.stroke();
+      ctx.fillStyle='#ffd166'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(elevTxt,ex,ey+1);
       // flecha de turno rebotando
       const bounce=Math.abs(Math.sin(now*0.006))*9;
       ctx.fillStyle='#ffd166'; ctx.strokeStyle=OUTLINE; ctx.lineWidth=2.6;
@@ -3811,6 +3965,50 @@ function bindLever(el,canUse,onElev){
     if(e.key==='ArrowDown'){ e.preventDefault(); onElev(Math.max(5,cur-2)); }
   });
 }
+
+/* Pantalla completa: en el teléfono entra y acuesta la pantalla
+   (orientation.lock) si el navegador lo permite; en iOS Safari no
+   hay API para la página y se avisa sin romper nada. */
+let autoFullscreenTried=false;
+function updateFullscreenButtons(){
+  const on=!!document.fullscreenElement;
+  document.querySelectorAll('[data-fullscreen-btn]').forEach(btn=>{
+    btn.textContent=on?'Salir de pantalla completa':'Pantalla completa';
+  });
+}
+async function enterFullscreenLandscape(manual){
+  const el=document.documentElement;
+  let entered=!!document.fullscreenElement;
+  if(!entered && el.requestFullscreen){
+    try{ await el.requestFullscreen(); entered=!!document.fullscreenElement; }catch(e){}
+  }
+  if(entered && screen.orientation && screen.orientation.lock){
+    try{ await screen.orientation.lock('landscape'); }catch(e){}
+  }
+  if(!entered && manual){
+    net.remote.statusHoldUntil=Date.now()+6000;
+    setRemoteStatus('Este navegador no deja poner la página en pantalla completa (pasa en Safari de iPhone). Gira el teléfono en horizontal o añade el juego a la pantalla principal.','err');
+  }
+  updateFullscreenButtons();
+  return entered;
+}
+async function toggleFullscreen(lockLandscape){
+  autoFullscreenTried=true; /* si el jugador sale, no reentrar solo */
+  if(document.fullscreenElement){
+    try{ await document.exitFullscreen(); }catch(e){}
+    updateFullscreenButtons();
+    return;
+  }
+  if(lockLandscape){ await enterFullscreenLandscape(true); return; }
+  try{
+    await document.documentElement.requestFullscreen();
+  }catch(err){
+    $('fullscreenNote').textContent='Este navegador no permitió la pantalla completa desde aquí. Abre el juego en Chrome o Safari y usa «Añadir a pantalla principal» para tenerlo como acceso directo.';
+    $('helpOverlay').classList.remove('hidden');
+  }
+  updateFullscreenButtons();
+}
+document.addEventListener('fullscreenchange',updateFullscreenButtons);
 function initControls(){
   $('btnAudio').addEventListener('click',()=>{
     audio.enabled=!audio.enabled;
@@ -3865,15 +4063,7 @@ function initControls(){
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape' && !$('helpOverlay').classList.contains('hidden')) closeHelp();
   });
-  $('btnFullscreen').addEventListener('click',async()=>{
-    try{
-      if(document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    }catch(err){
-      $('fullscreenNote').textContent='Este navegador no permitió la pantalla completa desde aquí. Abre el juego en Chrome o Safari y usa «Añadir a pantalla principal» para tenerlo como acceso directo.';
-      openHelp();
-    }
-  });
+  $('btnFullscreen').addEventListener('click',()=>toggleFullscreen(false));
   $('btnStartBattle').addEventListener('click',()=>{
     if(!activePlayers().every(slotReady)) return;
     audio.ensure(); startBattle();
@@ -3911,8 +4101,8 @@ function initControls(){
     audio.ensure();
     const b=state.battle;
     if(!controlledPlayer()) return; /* turno de un teléfono: su súper es suyo */
-    if(b.active&&b.phase==='aim'&&b.turnPhase!=='fire')
-      showBanner('El súper se decide al disparar (fase 3) · súper al '+Math.floor(state.players[b.turn].superCharge)+'%');
+    if(b.active&&b.phase==='aim'&&b.turnPhase!=='aim')
+      showBanner('El súper se lanza al apuntar (fase 2) · súper al '+Math.floor(state.players[b.turn].superCharge)+'%');
     else if(b.active && b.phase==='aim') fire(true); /* fire() avisa si falta carga */
     else if(b.active) showBanner('Espera a que se asiente el turno…');
   });
@@ -3928,16 +4118,20 @@ function initControls(){
     else if(k==='ArrowUp'){ if(controlledPlayer()) state.held.angleUp=true; }
     else if(k==='ArrowDown'){ if(controlledPlayer()) state.held.angleDown=true; }
     else if(k==='Enter'){ if(!e.repeat){ const p=controlledPlayer(); if(p) advanceTurnPhase(p); } }
-    else if(k==='w'||k==='W'){ if(!e.repeat) tryJump(); }
-    else if(k==='s'||k==='S'){ if(!e.repeat && state.battle.phase==='aim' && controlledPlayer()) fire(true); }
+    else if(k==='w'||k==='W'){
+      if(state.battle.turnPhase==='aim'){ if(controlledPlayer()) state.held.angleUp=true; }
+      else if(!e.repeat) tryJump();
+    }
+    else if(k==='s'||k==='S'){ if(state.battle.turnPhase==='aim' && controlledPlayer()) state.held.angleDown=true; }
+    else if(k==='q'||k==='Q'){ if(!e.repeat && state.battle.phase==='aim' && controlledPlayer()) fire(true); }
     else if(k===' '){ if(!e.repeat) startCharge(); }
   });
   window.addEventListener('keyup',e=>{
     const k=e.key;
     if(k==='ArrowLeft') state.held.left=false;
     else if(k==='ArrowRight') state.held.right=false;
-    else if(k==='ArrowUp') state.held.angleUp=false;
-    else if(k==='ArrowDown') state.held.angleDown=false;
+    else if(k==='ArrowUp'||k==='w'||k==='W') state.held.angleUp=false;
+    else if(k==='ArrowDown'||k==='s'||k==='S') state.held.angleDown=false;
     else if(k===' ') releaseCharge();
   });
   window.addEventListener('blur',()=>{
@@ -4233,15 +4427,14 @@ function handleRemoteMessage(conn,msg){
       if(key==='fire' && state.battle.charging && state.battle.chargingBy===slot) fire(false);
       return;
     }
-    const need=(key==='left'||key==='right')?'move'
-      :(key==='angleUp'||key==='angleDown')?'aim':'fire';
+    const need=(key==='left'||key==='right')?'move':'aim'; /* ángulo y disparo: fase 2 */
     const tp=remoteTurnPlayer(slot,need);
     if(!tp) return; /* fuera de turno o de fase no se sostiene nada */
     p.remoteHeld[key]=true;
     if(key==='fire' && !state.battle.charging) startChargeFor(tp);
     return;
   }
-  if(msg.t==='advance'){ /* Apuntar → / Fijar mira → desde el control */
+  if(msg.t==='advance'){ /* Apuntar → desde el control (solo cierra el movimiento) */
     const tp=remoteTurnPlayer(slot);
     if(tp) advanceTurnPhase(tp);
     return;
@@ -4252,7 +4445,7 @@ function handleRemoteMessage(conn,msg){
     return;
   }
   if(msg.t==='weapon'){
-    const tp=remoteTurnPlayer(slot,'fire');
+    const tp=remoteTurnPlayer(slot,'aim');
     if(tp) toggleWeaponFor(tp);
     return;
   }
@@ -4264,9 +4457,9 @@ function handleRemoteMessage(conn,msg){
   if(msg.t==='super'){
     const tp=remoteTurnPlayer(slot);
     if(!tp) return;
-    if(state.battle.turnPhase!=='fire'){
+    if(state.battle.turnPhase!=='aim'){
       sendTo(conn,{t:'denied',superCharge:Math.floor(tp.superCharge),
-        msg:'El súper se decide al disparar (fase 3). Súper al '+Math.floor(tp.superCharge)+'%.'});
+        msg:'El súper se lanza al apuntar (fase 2). Súper al '+Math.floor(tp.superCharge)+'%.'});
     } else if(tp.superCharge<100){
       denySuper(tp); /* mismo candado que en PC: sin 100% no sale */
       sendTo(conn,{t:'denied',superCharge:Math.floor(tp.superCharge)});
@@ -4368,6 +4561,17 @@ function initRemoteControls(){
     remoteSend({t:'name',name:net.remote.name});
     setRemoteStatus('Nombre guardado.','ok');
   });
+  document.querySelectorAll('[data-remote-fullscreen]').forEach(btn=>
+    btn.addEventListener('click',()=>toggleFullscreen(true)));
+  /* Al primer toque en cualquier botón del mando (entrar, listo,
+     elegir…) intenta pantalla completa acostada una sola vez. */
+  document.addEventListener('pointerdown',e=>{
+    if(autoFullscreenTried) return;
+    if(!e.target.closest || !e.target.closest('button')) return;
+    if(e.target.closest('[data-fullscreen-btn]')) return; /* ese lo maneja su clic */
+    autoFullscreenTried=true;
+    enterFullscreenLandscape(false);
+  },true);
   $('btnRemoteReady').addEventListener('click',()=>{
     const snap=net.remote.snapshot, slot=net.remote.slot;
     if(!snap || slot<0) return;
@@ -4660,7 +4864,7 @@ function renderRemote(snap){
     return;
   }
 
-  /* Batalla: gamepad acostado, fases 1 Mueve → 2 Apunta → 3 Dispara */
+  /* Batalla: gamepad acostado, fases 1 Mueve → 2 Apunta y dispara */
   const banner=$('remoteTurnBanner');
   const phase=snap.turnPhase||'move';
   if(snap.phase==='over'){
@@ -4672,8 +4876,7 @@ function renderRemote(snap){
   } else if(myTurn){
     banner.className='remote-turn mine';
     banner.textContent=phase==='move'?'¡TU TURNO! 1 · Muévete (energía contada)'
-      :phase==='aim'?'2 · Apunta con la palanquita y fija la mira'
-      :'3 · Mira fijada: carga y dispara';
+      :'2 · Apunta con la palanquita y mantén DISPARAR';
   } else if(snap.phase==='flying'){
     banner.className='remote-turn';
     banner.textContent=snap.banner||'¡Disparo en el aire!';
@@ -4707,11 +4910,13 @@ function renderRemote(snap){
 
   const canMove=myTurn&&phase==='move';
   const canAim=myTurn&&phase==='aim';
-  const canFire=myTurn&&phase==='fire';
+  const canFire=canAim; /* apuntar y disparar es la misma fase */
   ['rLeft','rRight','rJump'].forEach(id=>{ $(id).disabled=!canMove; });
   const adv=$('rAdvance');
-  adv.disabled=!myTurn||phase==='fire';
-  adv.textContent=phase==='move'?'Apuntar →':phase==='aim'?'Fijar mira →':'Mira fijada ✓';
+  adv.disabled=!myTurn||phase!=='move';
+  adv.textContent='Apuntar →';
+  adv.classList.toggle('advance-hidden',phase!=='move');
+  adv.setAttribute('aria-hidden',phase!=='move'?'true':'false');
   $('rFire').disabled=!canFire;
   $('rLever').classList.toggle('locked',!canAim);
   const elev=myTurn?(me.angle<=90?me.angle:180-me.angle)
