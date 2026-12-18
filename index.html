@@ -705,6 +705,108 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .player-card canvas{height:50px}
   }
 
+  /* ---------- BOTS + ONLINE ---------- */
+  .quick-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0}
+  .quick-bar .seg button{padding:8px 11px;font-size:12.5px;white-space:nowrap}
+  .quick-bar .seg button.on{background:var(--gold);color:#3a2403}
+  .quick-solo{font-family:'Bungee',cursive;font-size:13px;padding:11px 16px;border-radius:13px;white-space:nowrap}
+  .quick-label{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .source-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px}
+  .source-row .quick-label{margin-right:2px}
+  .source-seg button{padding:8px 12px;font-size:12.5px;white-space:nowrap}
+  .source-seg button.on{background:var(--gold);color:#3a2403;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .slot-row select{background:rgba(0,0,0,.45);color:var(--cream);border:1.5px solid var(--line);
+    border-radius:10px;padding:8px 7px;font-weight:800;font-size:12px;font-family:inherit;max-width:148px}
+  .remote-players{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+  .remote-player-chip{background:rgba(0,0,0,.32);border:1.5px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:900;color:var(--muted)}
+  .remote-player-chip strong{color:var(--cream)}
+  .remote-player-chip.turn{border-color:var(--gold);color:var(--gold2)}
+  .remote-player-chip.dead{opacity:.45}
+  .join-kind-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .join-kind-row .seg{flex:1;min-width:min(320px,100%)}
+  .join-kind-row .seg button{flex:1;padding:11px 8px;font-size:13px}
+  .join-kind-row .seg button.on{background:var(--gold);color:#3a2403}
+  .remote-stage{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--line);
+    background:#0d2431;margin-bottom:10px}
+  .remote-stage canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated}
+  .remote-stage-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);
+    background:rgba(8,26,36,.92);border:2px solid var(--gold);color:var(--gold2);
+    font-family:'Bungee',cursive;font-size:clamp(12px,2vw,18px);padding:7px 18px;border-radius:999px;
+    pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:3}
+  .remote-victory{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;text-align:center;padding:18px;background:rgba(6,20,28,.72)}
+  .remote-victory .display{font-size:clamp(22px,4.5vw,38px);color:var(--gold2)}
+  .remote-victory p{color:var(--cream);margin:0;font-weight:800}
+  body.remote-mode.online-mode #remoteApp{max-width:1180px}
+  @media (min-width:900px){
+    body.remote-mode.online-mode .gamepad{grid-template-columns:minmax(200px,1fr) minmax(220px,1.1fr) minmax(250px,1.3fr)}
+  }
+  /* Online acostado: batalla a pantalla completa y gamepad translúcido
+     en las esquinas, sin tapar el centro del campo. */
+  @media (orientation:landscape) and (max-height:560px){
+    body.remote-mode.online-battle .remote-card{padding:6px}
+    body.remote-mode.online-battle #remoteBattle{position:relative;flex:1;min-height:0}
+    body.remote-mode.online-battle .remote-stage{position:absolute;inset:0;margin:0;border:none;border-radius:12px}
+    body.remote-mode.online-battle .remote-stage canvas{height:100%;width:auto;max-width:100%;margin:0 auto}
+    body.remote-mode.online-battle .remote-hud{position:absolute;top:6px;left:8px;right:8px;z-index:5;
+      justify-content:center;margin:0;pointer-events:none}
+    body.remote-mode.online-battle .remote-player-chip{background:rgba(8,26,36,.82);padding:4px 10px;font-size:11.5px}
+    body.remote-mode.online-battle .gamepad{position:absolute;inset:0;z-index:6;height:auto;
+      grid-template-columns:196px minmax(0,1fr) 232px;align-items:end;gap:8px;pointer-events:none;padding:6px}
+    body.remote-mode.online-battle .pad-side,body.remote-mode.online-battle .pad-center{
+      pointer-events:auto;background:rgba(10,30,40,.84);border:1.5px solid var(--line);border-radius:16px;padding:8px}
+    body.remote-mode.online-battle .pad-center{align-self:start;max-width:430px;margin:34px auto 0;width:100%}
+    body.remote-mode.online-battle .pad-status,
+    body.remote-mode.online-battle .pad-center .remote-fs-btn,
+    body.remote-mode.online-battle .cb-label{display:none}
+    body.remote-mode.online-battle .dpad .pad-btn{padding:15px 4px;font-size:22px}
+    body.remote-mode.online-battle .dpad .jump-btn{padding:11px 4px;font-size:15px}
+    body.remote-mode.online-battle .pad-side .advance-btn{padding:11px 6px;font-size:13px}
+    body.remote-mode.online-battle .pad-fire-zone .lever{height:118px;width:54px}
+    body.remote-mode.online-battle .pad-fire-main .remote-fire{padding:17px 6px;font-size:16px}
+    body.remote-mode.online-battle .pad-center .remote-turn{padding:7px 8px;font-size:13.5px}
+    body.remote-mode.online-battle .pad-center .weapon-btn{padding:8px;font-size:12.5px}
+    body.remote-mode.online-battle .pad-center .remote-super{padding:9px 8px;font-size:13px}
+    body.remote-mode.online-battle .remote-stage-banner{top:38px;font-size:13px;padding:5px 14px}
+  }
+  @media (min-width:1024px){
+    .local-pick .source-row{grid-column:1/-1;grid-row:2;margin:0}
+    .local-bug-grid{grid-row:3}
+    .lobby-foot{gap:10px}
+    .quick-bar .seg button{padding:7px 10px;font-size:12px}
+    .quick-solo{padding:10px 14px;font-size:12.5px}
+  }
+  @media (min-width:1024px) and (max-height:830px){
+    .map-card canvas{height:32px}
+    .player-card canvas{height:44px}
+    .local-bug-grid .bug-pick canvas{height:27px}
+    .source-seg button{padding:6px 10px;font-size:12px}
+    .lobby-main{gap:5px}
+    .quick-solo{padding:9px 12px}
+    .start-btn{padding:10px 22px;font-size:15px}
+  }
+
+  /* Sala abierta: panel derecho compacto, lobby sin scroll */
+  @media (min-width:1024px){
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-head p{display:none}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-head{gap:6px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .qr-box{padding:6px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .qr-box canvas{width:104px;height:104px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .qr-box .qr-empty{padding:6px 4px;font-size:12px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-grid{gap:6px;margin-top:7px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-code{font-size:22px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-status{font-size:11.5px;margin-top:3px;line-height:1.35}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-url-row{margin-top:6px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-url-row input,
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .room-url-row .btn{padding:7px 9px;font-size:11.5px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .join-link{display:none}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .slot-rows{gap:5px;margin-top:7px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .slot-row{padding:4px 8px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .slot-row select{padding:5px 6px;font-size:11.5px}
+    .lobby-cols .room-panel:has(#roomGrid:not(.hidden)) .slot-state{font-size:11.5px;line-height:1.3}
+  }
+
 </style>
 </head>
 <body>
@@ -715,8 +817,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div class="topbar">
     <span class="mode-badge" id="modeBadge">2 jugadores · duelo 1v1</span>
     <div class="spacer"></div>
-    <button class="btn gold" id="btnRoom" type="button">Sala QR · teléfonos</button>
-    <button class="btn" id="btnJoinMode" type="button">Soy un teléfono</button>
+    <button class="btn gold" id="btnRoom" type="button">Sala online · QR</button>
+    <button class="btn" id="btnJoinMode" type="button">Unirme a una sala</button>
     <button class="btn" id="btnHow" type="button">Cómo jugar</button>
     <button class="btn" id="btnFullscreen" type="button" data-fullscreen-btn>Pantalla completa</button>
     <button class="btn" id="btnAudio" type="button">Sonido: sí</button>
@@ -729,12 +831,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="help-card">
       <h2 id="helpTitle">Cómo jugar</h2>
       <p>No necesitas instalar nada para echar una partida: se juega directo aquí, pasándose el mismo teléfono o la misma PC por turnos.</p>
+      <h3>Multijugador online (cada quien en su casa)</h3>
+      <ul>
+        <li>El host pulsa <strong>Sala online · QR</strong>, crea la sala, pega el enlace público del juego y comparte la <strong>invitación online</strong> (botón copiar) o el código de 6 caracteres.</li>
+        <li>El invitado abre la invitación desde su casa y entra con <strong>vista completa</strong>: elige guerrero, vota mapa, se pone listo y ve la batalla sincronizada en su propia pantalla (terreno con cráteres, proyectiles, cajas, viento y turno) mientras controla a su guerrero. En teléfono juega acostado con la batalla detrás y el gamepad en las esquinas; en PC también puede usar el teclado.</li>
+        <li>Sin cuentas ni datos personales: solo viajan los inputs y el estado del juego entre host e invitados. Si se cae la conexión, reintenta y recuperas tu jugador; si el host cierra la sala, te avisa en pantalla.</li>
+      </ul>
+      <h3>Bots para jugar solo</h3>
+      <ul>
+        <li>Pulsa <strong>Jugar solo vs bots</strong> y elige 1, 2 o 3 bots y la dificultad: <strong>Fácil</strong> falla bastante, <strong>Normal</strong> compite y <strong>Mamado</strong> acierta seguido sin ser perfecto.</li>
+        <li>También puedes marcar cualquier jugador como <strong>Bot</strong> para rellenar huecos en FFA o en Equipos 2v2, mezclado con humanos locales, teléfonos QR e invitados online. Los bots se mueven con energía contada, recogen cajas, calculan el tiro con viento y solo usan el súper al 100%.</li>
+      </ul>
       <h3>PC como pantalla + teléfonos como control (QR)</h3>
       <ul>
-        <li>Abre el juego en la <strong>PC o TV</strong> y pulsa <strong>Sala QR · teléfonos</strong>. Pega el <strong>enlace público del juego</strong> en el campo de la sala y aparece el QR grande con su código de sala.</li>
+        <li>Abre el juego en la <strong>PC o TV</strong> y pulsa <strong>Sala online · QR</strong>. Pega el <strong>enlace público del juego</strong> en el campo de la sala y aparece el QR grande con su código de sala.</li>
         <li>Cada quien escanea el QR con su teléfono (no necesita Muse ni instalar nada), elige su guerrero, vota el mapa, marca <strong>Listo</strong> y su teléfono queda como su mando. <strong>Acostado, en horizontal</strong>, se ve como control de juego: cruceta a la izquierda, palanquita de mira y disparo a la derecha. Al primer toque el teléfono intenta entrar a <strong>pantalla completa</strong> solo; también hay botón para eso en el mando.</li>
-        <li>La batalla se ve solo en la PC. Pueden mezclarse teléfonos y jugadores en la misma pantalla (marca un jugador como «En esta pantalla»).</li>
-        <li>Si el QR no carga, en el teléfono abre el enlace del juego, pulsa <strong>Soy un teléfono</strong> y teclea el código de sala.</li>
+        <li>Con el QR el teléfono es solo mando y la batalla se ve en la PC; con la invitación online el invitado sí ve la batalla en su pantalla. Pueden mezclarse jugadores locales, teléfonos QR, invitados online y bots en la misma partida: cada jugador se marca como «En esta pantalla», «Teléfono QR», «Online» o «Bot».</li>
+        <li>Si el QR no carga, abre el enlace del juego, pulsa <strong>Unirme a una sala</strong>, elige «Online · ver batalla» o «Teléfono · solo mando» y teclea el código de sala.</li>
       </ul>
       <h3>Partida rápida</h3>
       <ul>
@@ -773,7 +886,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <span class="intro-counter" id="introCounter">01 / 07</span>
         </div>
         <div class="intro-stage">
-          <canvas id="introCanvas" width="1280" height="720"></canvas>
+          <canvas id="introCanvas" width="2560" height="1440"></canvas>
           <div class="intro-card" id="introCard">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <span class="species" id="introSpecies">Escarabajo rinoceronte</span>
@@ -842,22 +955,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <span class="local-pick-title" id="localPickTitle">J1 · en esta pantalla</span>
             <span class="local-pick-note" id="localPickNote">Elige su guerrero tocando una tarjeta.</span>
           </div>
+          <div class="source-row">
+            <span class="quick-label" id="sourceLabel">J1 juega como</span>
+            <div class="seg source-seg" role="group" aria-label="Tipo de jugador" id="sourceSeg">
+              <button type="button" data-source="local">En esta pantalla</button>
+              <button type="button" data-source="phone">Teléfono QR</button>
+              <button type="button" data-source="online">Online</button>
+              <button type="button" data-source="bot">Bot 🤖</button>
+            </div>
+          </div>
           <div class="bug-grid local-bug-grid" id="bugGrid"></div>
           <button class="btn leaf ready-btn" id="btnReady" type="button">Listo, siguiente jugador</button>
         </div>
 
         <div class="lobby-foot">
-          <p class="lobby-tip"><strong>Para cambiar un guerrero en esta pantalla:</strong> toca su tarjeta y elige otro bicho justo debajo. Quien entre por QR elige y dispara desde su propio teléfono.</p>
+          <div class="quick-bar" aria-label="Jugar solo contra bots">
+            <button class="btn gold quick-solo" id="btnSoloBots" type="button">🤖 Jugar solo vs bots</button>
+            <div class="seg" role="group" aria-label="Cuántos bots">
+              <button type="button" data-solo-bots="1" class="on">1 bot</button>
+              <button type="button" data-solo-bots="2">2 bots</button>
+              <button type="button" data-solo-bots="3">3 bots</button>
+            </div>
+            <span class="quick-label">Dificultad</span>
+            <div class="seg" role="group" aria-label="Dificultad de los bots">
+              <button type="button" data-bot-diff="facil">Fácil</button>
+              <button type="button" data-bot-diff="normal" class="on">Normal</button>
+              <button type="button" data-bot-diff="mamado">Mamado</button>
+            </div>
+          </div>
           <button class="btn leaf start-btn" id="btnStartBattle" type="button">¡A luchar!</button>
         </div>
         </div>
         <div class="room-panel" id="roomPanel">
           <div class="room-head">
             <div>
-              <h3>PC pantalla · teléfonos control</h3>
-              <p>Crea la sala y cada jugador escanea el QR con su teléfono: elige guerrero, se pone listo y juega desde su propio mando. También puedes mezclar teléfonos con jugadores en esta pantalla.</p>
+              <h3>Sala online + teléfonos QR</h3>
+              <p>Crea la sala y comparte la <strong>invitación online</strong>: el invitado entra desde su casa y ve la batalla en su pantalla. El QR es para teléfonos en la misma sala que juegan solo como mando. Mezcla libre con jugadores locales y bots.</p>
             </div>
-            <button class="btn gold" id="btnCreateRoom" type="button">Crear sala con QR</button>
+            <button class="btn gold" id="btnCreateRoom" type="button">Crear sala online</button>
           </div>
           <div class="room-grid hidden" id="roomGrid">
             <div class="qr-box" id="qrBox">
@@ -870,7 +1005,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <div class="room-url-row">
                 <input id="publicUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"
                   value="https://lalojos.github.io/los-7-guerreros-del-jardin-/" placeholder="Enlace público del juego (https://…)" aria-label="Enlace público del juego">
-                <button class="btn" id="btnCopyJoin" type="button">Copiar enlace de unión</button>
+                <button class="btn" id="btnCopyJoin" type="button">Copiar invitación online</button>
+              </div>
+              <div class="room-url-row">
+                <button class="btn" id="btnCopyQr" type="button" style="flex:1">Copiar enlace QR · solo mando</button>
               </div>
               <div class="join-link" id="joinLinkText"></div>
               <div class="slot-rows" id="slotRows"></div>
@@ -899,7 +1037,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <button class="btn hidden" id="btnTakeControl" type="button" style="padding:7px 12px;font-size:12.5px">Tomar control en esta pantalla</button>
             <span class="timer" id="timerLabel">30</span>
           </div>
-          <canvas id="battleCanvas" width="1280" height="720"></canvas>
+          <canvas id="battleCanvas" width="2560" height="1440"></canvas>
           <div class="banner" id="battleBanner"></div>
           <div class="victory hidden" id="victoryOverlay">
             <canvas id="winnerCanvas" width="380" height="328"></canvas>
@@ -951,13 +1089,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <!-- MODO TELÉFONO: solo mando, sin campo de batalla -->
   <div id="remoteApp" aria-label="Mando del teléfono">
     <div class="remote-card">
-      <h2>Tu mando del jardín</h2>
-      <p class="sub">La batalla se ve en la PC. Este teléfono es solo tu control: acuéstate, en horizontal, como gamepad.</p>
+      <h2 id="remoteTitle">Juega online desde tu casa</h2>
+      <p class="sub" id="remoteSub">Entra con el código de sala: eliges tu guerrero, votas el mapa y ves la batalla en esta pantalla mientras juegas.</p>
       <div class="remote-fs-row"><button class="btn gold remote-fs-btn" type="button" data-fullscreen-btn data-remote-fullscreen>Pantalla completa</button></div>
       <div id="rotateNotice"><span class="phone-icon" aria-hidden="true"></span><span>Gira tu teléfono y acuéstalo en horizontal: así se juega como control de juego, con los pulgares.</span></div>
       <div class="remote-status" id="remoteStatus">Escribe el código de sala que muestra la PC.</div>
 
       <div id="remoteJoinForm">
+        <div class="join-kind-row">
+          <div class="seg" role="group" aria-label="Cómo quieres entrar">
+            <button type="button" id="joinKindOnline" class="on">Online · ver batalla</button>
+            <button type="button" id="joinKindPhone">Teléfono · solo mando</button>
+          </div>
+        </div>
         <div class="remote-field">
           <label for="remoteCode">Código de sala</label>
           <input id="remoteCode" class="code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
@@ -981,6 +1125,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         </div>
         <div class="remote-meta" id="remoteMeta"></div>
+        <div class="remote-players" id="remotePlayers"></div>
         <div class="remote-name-row">
           <input id="remoteNameEdit" maxlength="18" autocomplete="off" aria-label="Tu nombre">
           <button class="btn" id="btnRemoteName" type="button">Guardar nombre</button>
@@ -1000,6 +1145,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
 
         <div id="remoteBattle" class="hidden">
+          <div class="remote-stage hidden" id="remoteStage">
+            <canvas id="remoteBattleCanvas" width="2560" height="1440" aria-label="Batalla sincronizada"></canvas>
+            <div class="remote-stage-banner hidden" id="remoteStageBanner"></div>
+            <div class="remote-victory hidden" id="remoteVictory">
+              <div class="display" id="remoteWinnerTitle">¡Fin de la batalla!</div>
+              <p id="remoteWinnerSubtitle"></p>
+              <p>El host puede pedir revancha o volver al lobby.</p>
+            </div>
+          </div>
+          <div class="remote-players remote-hud hidden" id="remoteHud"></div>
           <div class="gamepad">
             <section class="pad-side" aria-label="Movimiento">
               <div class="cb-label">1 · Mover y saltar</div>
@@ -1057,6 +1212,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
    Arte vectorial en canvas, terreno destructible por máscara.
    ============================================================ */
 const W = 1280, H = 720, LIQUID_Y = H - 44;
+/* Más bits: todo se dibuja en coordenadas lógicas 1280x720 pero el
+   lienzo interno es x2, así el pixel art se ve nítido en pantallas
+   grandes y en teléfonos con alta densidad, sin borrosidad. */
+const RENDER_SCALE=2;
 const LIVES = [100, 70, 45];
 const PLAYER_COLORS = ['#4db8ff', '#7bc950', '#ff6b6b', '#ffd166'];
 /* Modo Equipos 2v2: exactamente DOS equipos. J1+J2 azules, J3+J4 rojos.
@@ -1234,12 +1393,67 @@ function torsoProfile(k,b,cx,shY,hipY,wide){
   k.B(cx-wide-6,hipY-6,6,5,b.dark);
 }
 
+
+/* Pase de detalle "más bits": sombreado tramado, brillos, vetas y
+   rasgos de especie a media resolución (el sprite interno es x2).
+   La cara queda descubierta: nada se pinta sobre ojos/mandíbula. */
+function spriteDetailPass(ctx,b,flap){
+  const r=(x,y,w,h,col)=>{ ctx.fillStyle=col; ctx.fillRect(x,y,w,h); };
+  const ln=(x1,y1,x2,y2,col,t)=>{ ctx.strokeStyle=col; ctx.lineWidth=t||0.8;
+    ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); };
+  const speckle=(cx,cy,rx,ry,n,cols,seed)=>{
+    let sd=seed>>>0; const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
+    for(let i=0;i<n;i++){
+      const a=rnd()*Math.PI*2, d=Math.sqrt(rnd())*0.88;
+      r(cx+Math.cos(a)*rx*d,cy+Math.sin(a)*ry*d,1,1,cols[i%cols.length]);
+    }
+  };
+  if(b.id==='beetle'){
+    speckle(15,22,13,11,42,[b.dark,b.light,'#5c140c'],71);
+    ln(9,14,7,31,b.dark,0.8); ln(22,12,21,33,b.dark,0.8);      // surcos del élitro
+    ln(40,5,49,1.5,'#ffe1a1',1);                              // brillo del cuerno
+    r(27,5,4,1.4,'#ffc4a8'); r(30,15,2,1,b.dark);              // frente y mejilla
+  } else if(b.id==='ant'){
+    speckle(11,33,8.5,9.5,34,[b.dark,b.light,'#0f2c5c'],97);
+    ln(6,26,5,40,b.dark,0.8); ln(17,26,16,40,b.dark,0.8);
+    r(41,17,1.4,1.4,'#fff3d6'); r(42,21,1.2,1.2,'#fff3d6');    // dientes de mandíbula
+    r(24,1,1.4,1.4,b.light); r(28,7,3,1.2,'#bfe0ff');
+  } else if(b.id==='grasshopper'){
+    speckle(18,32,6,10,30,[b.dark,b.light],113);
+    ln(14,25,24,24,b.light,0.8); ln(14,38,24,37,b.light,0.8);  // vetas del abdomen
+    ln(24,36,34,26,b.light,1); ln(27,38,36,29,b.dark,0.8);     // músculo de la pata Z
+    r(28,8,3,1.2,'#d8f7a0'); ln(12,18,22,16,b.dark,0.8);       // ala plegada
+  } else if(b.id==='bumblebee'){
+    speckle(15,34,11,9,40,['#2b2118',b.light,'#8a5a00'],131);  // pelaje tramado
+    ln(3,13+flap,23,17+flap,'#8fc7e8',0.8); ln(6,19+flap,21,20+flap,'#8fc7e8',0.7); // venas del ala
+    r(33,6,1.4,1.4,'#fff3d6'); r(36,10,1,1,'#fff3d6');         // facetas del ojo
+    r(29,15,2,1.2,'#ffe9b0');
+  } else if(b.id==='mantis'){
+    speckle(12,38,6,9,26,[b.dark,b.light],149);
+    ln(8,32,17,30,b.light,0.8); ln(9,45,18,43,b.light,0.8);
+    r(27,6,1.4,1.4,'#eaffea'); r(24,11,2,1.2,b.light);         // ojo y frente
+    ln(24,28,27,28,b.dark,0.8); ln(24,31,27,31,b.dark,0.8);    // anillos del cuello
+    r(34,38,1.2,1.2,'#ffd3e2'); r(33,43,1.2,1.2,'#ffd3e2');    // sierra de la guadaña
+  } else if(b.id==='pillbug'){
+    speckle(24,20,21,15,64,[b.dark,b.light,'#2c1450'],167);    // placas tramadas
+    [10,18,26,34,42].forEach(x=>r(x,8+Math.abs(x-26)*0.22,1.4,1.4,b.light)); // remaches
+    ln(6,14,20,6,b.light,1);                                   // luz de borde
+    r(37,8,3,1.2,'#e9d5ff');
+  } else { /* firefly */
+    speckle(13,36,9,10,30,['#fffbd1','#d9a400',b.accent],181);
+    ln(4,12+flap,23,16+flap,'#8fc7e8',0.8); ln(7,18+flap,22,19+flap,'#8fc7e8',0.7);
+    r(30,8,3,1.2,'#bfe9ff'); r(25,1,1.6,1.6,'#fffbd1');        // frente y bombilla
+    r(1,30,1.4,1.4,b.accent); r(24,42,1.4,1.4,b.accent);       // destellos
+  }
+}
+
 function buildCombatSprite(bug,legFrame,wingFrame,tint){
   const key=bug.id+'|'+legFrame+'|'+wingFrame+'|'+(tint||'');
   if(spriteCache[key]) return spriteCache[key];
   const c=document.createElement('canvas');
-  c.width=bug.cw; c.height=bug.ch;
+  c.width=bug.cw*2; c.height=bug.ch*2; /* densidad x2: más bits por sprite */
   const ctx=c.getContext('2d');
+  ctx.scale(2,2);
   const k=artKit(ctx), b=bug, {R,B,L,P,E}=k;
   const Wd=bug.cw, Hd=bug.ch, footY=Hd-1;
   const flap=wingFrame?-3:1;
@@ -1340,6 +1554,7 @@ function buildCombatSprite(bug,legFrame,wingFrame,tint){
     L(32,5,27,1,b.dark,2); B(24,0,4,4,b.accent);           // antena con bombilla
     faceProfile(k,b,27,5,14,15,'big');
   }
+  spriteDetailPass(ctx,b,flap);
   if(tint){
     ctx.globalCompositeOperation='source-in';
     ctx.fillStyle=tint; ctx.fillRect(0,0,Wd,Hd);
@@ -1491,8 +1706,9 @@ function legsFront(k,b,cx,hipY,footY,spread,thick){
 function buildPortrait(bug){
   if(portraitCache[bug.id]) return portraitCache[bug.id];
   const c=document.createElement('canvas');
-  c.width=PORTRAIT_W; c.height=PORTRAIT_H;
+  c.width=PORTRAIT_W*2; c.height=PORTRAIT_H*2;
   const ctx=c.getContext('2d');
+  ctx.scale(2,2);
   const k=artKit(ctx), b=bug, {R,B,L,P,E}=k;
   const cx=42, footY=91;
 
@@ -1604,6 +1820,15 @@ function buildPortrait(bug){
     L(cx+8,10,cx+17,3,b.dark,3); B(cx+14,1,7,6,b.accent); R(cx+16,2,3,3,'#fffbd1');
     faceFront(k,b,cx,20,22,'big');
   }
+  /* tramado fino sobre el cuerpo/caparazón, lejos de la cara */
+  let sd=(bug.id.length*977+31)>>>0;
+  const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
+  for(let i=0;i<90;i++){
+    const x=8+rnd()*68, y=42+rnd()*46;
+    ctx.fillStyle=i%2?bug.dark:bug.light;
+    ctx.globalAlpha=0.5; ctx.fillRect(x,y,1.2,1.2);
+  }
+  ctx.globalAlpha=1;
   portraitCache[bug.id]=c;
   return c;
 }
@@ -1673,8 +1898,9 @@ function drawCloud(ctx,x,y,s,color,alpha){
 }
 
 function buildBackground(map){
-  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const c=document.createElement('canvas'); c.width=W*RENDER_SCALE; c.height=H*RENDER_SCALE;
   const ctx=c.getContext('2d');
+  ctx.scale(RENDER_SCALE,RENDER_SCALE);
   const rnd=seeded(map.id.length*977+13);
   const sky=ctx.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,map.sky[0]); sky.addColorStop(0.55,map.sky[1]); sky.addColorStop(1,map.sky[2]);
@@ -1760,6 +1986,20 @@ function buildBackground(map){
       }
     });
   }
+  /* Detalle fino de fondo: pájaros, textura de colinas y brillos */
+  ctx.strokeStyle='rgba(8,26,36,.55)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+  for(let i=0;i<6;i++){
+    const bx=90+rnd()*(W-180), by=56+rnd()*150, bs=7+rnd()*7;
+    ctx.beginPath();
+    ctx.moveTo(bx-bs,by); ctx.quadraticCurveTo(bx-bs*0.4,by-bs*0.7,bx,by);
+    ctx.quadraticCurveTo(bx+bs*0.4,by-bs*0.7,bx+bs,by); ctx.stroke();
+  }
+  for(let i=0;i<260;i++){
+    const x=rnd()*W, y=H*0.5+rnd()*H*0.3;
+    ctx.fillStyle=i%2?map.far:map.near; ctx.globalAlpha=0.35;
+    ctx.fillRect(x,y,3,2);
+  }
+  ctx.globalAlpha=1;
   // viñeta suave
   const vg=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,W*0.72);
   vg.addColorStop(0,'transparent'); vg.addColorStop(1,'rgba(4,14,20,.34)');
@@ -1767,10 +2007,11 @@ function buildBackground(map){
   return c;
 }
 
-function buildTerrain(map){
+function buildTerrain(map,fixedPlatforms){
   const mask=new Uint8Array(W*H);
-  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const c=document.createElement('canvas'); c.width=W*RENDER_SCALE; c.height=H*RENDER_SCALE;
   const ctx=c.getContext('2d');
+  ctx.scale(RENDER_SCALE,RENDER_SCALE);
   const rnd=seeded(map.id.length*131+7);
   const surf=new Float32Array(W);
   for(let x=0;x<W;x++) surf[x]=map.surface(x);
@@ -1780,15 +2021,15 @@ function buildTerrain(map){
      (la extra central es premio para los que saltan alto). Entran
      en la misma máscara que el terreno: pararse, chocar por los
      lados/abajo y destruirse con explosiones sale gratis. */
-  const platforms=[];
-  [[70,330],[350,610],[630,890],[910,1210]].forEach(zone=>{
+  const platforms=fixedPlatforms?fixedPlatforms.map(pl=>({x:pl.x,y:pl.y,w:pl.w,h:pl.h||20})):[];
+  if(!fixedPlatforms) [[70,330],[350,610],[630,890],[910,1210]].forEach(zone=>{
     const w=145+Math.random()*85;
     const x=zone[0]+Math.random()*Math.max(10,(zone[1]-zone[0])-w);
     const cx=Math.floor(x+w/2);
     const y=Math.max(185,Math.min(405,surf[cx]-(108+Math.random()*52)));
     platforms.push({x:Math.round(x),y:Math.round(y),w:Math.round(w),h:20});
   });
-  if(Math.random()<0.7){
+  if(!fixedPlatforms && Math.random()<0.7){
     const w=125+Math.random()*55;
     const x=470+Math.random()*(340-w);
     const y=150+Math.random()*55;
@@ -1895,6 +2136,32 @@ function buildTerrain(map){
     }
   });
 
+  /* Textura fina: tramado bajo la superficie, grietas y brillos */
+  for(let x=4;x<W-4;x+=5){
+    const y=surf[x];
+    if(y>LIQUID_Y-10) continue;
+    ctx.fillStyle=(x/5)%2?map.pebble:'rgba(0,0,0,.28)';
+    ctx.globalAlpha=0.55;
+    ctx.fillRect(x,y+13+((x*37)%23),2.4,2);
+    ctx.fillRect(x+2,y+34+((x*53)%41),2,1.8);
+  }
+  ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(0,0,0,.34)'; ctx.lineWidth=1.7; ctx.lineCap='round';
+  for(let i=0;i<22;i++){
+    const x=30+rnd()*(W-60), y=surf[Math.floor(x)]+18+rnd()*70;
+    if(y>LIQUID_Y-16) continue;
+    ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.lineTo(x+10-rnd()*20,y+13+rnd()*12);
+    ctx.lineTo(x+18-rnd()*36,y+26+rnd()*14); ctx.stroke();
+  }
+  for(let x=8;x<W;x+=13){ /* briznas extra con luz */
+    const y=surf[x];
+    if(y>LIQUID_Y-6) continue;
+    ctx.strokeStyle=map.grassLight; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(x,y-3);
+    ctx.quadraticCurveTo(x+2,y-11,x+5-rnd()*9,y-15-rnd()*6); ctx.stroke();
+  }
+
   /* Dibujo de plataformas con estilo propio por mapa */
   platforms.forEach((pl,idx)=>{
     const prnd=seeded(map.id.length*733+idx*37+11);
@@ -1944,6 +2211,17 @@ function buildTerrain(map){
         ctx.beginPath(); ctx.arc(fx+Math.cos(a)*6,pl.y-20+Math.sin(a)*6,5,0,Math.PI*2); ctx.fill(); }
       ctx.fillStyle='#fff3d6'; ctx.beginPath(); ctx.arc(fx,pl.y-20,4,0,Math.PI*2); ctx.fill();
     }
+    /* detalle fino de la plataforma: remaches, musgo y grietas */
+    ctx.fillStyle=map.grassLight;
+    for(let x=pl.x+10;x<pl.x+pl.w-8;x+=17) ctx.fillRect(x,pl.y+5,2.2,2.2);
+    ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=1.6; ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(pl.x+pl.w*0.3,pl.y+12); ctx.lineTo(pl.x+pl.w*0.36,pl.y+24);
+    ctx.moveTo(pl.x+pl.w*0.68,pl.y+12); ctx.lineTo(pl.x+pl.w*0.62,pl.y+23);
+    ctx.stroke();
+    ctx.fillStyle=map.pebble; ctx.globalAlpha=0.7;
+    for(let i=0;i<7;i++) ctx.fillRect(pl.x+12+prnd()*(pl.w-24),pl.y+11+prnd()*9,2.4,2);
+    ctx.globalAlpha=1;
     ctx.restore();
   });
 
@@ -1997,6 +2275,7 @@ const $ = id => document.getElementById(id);
 const state = {
   screen:'intro', introIndex:0, introTimer:null,
   mode:'ffa', playerCount:2, mapId:'garden', selectedSlot:0,
+  botDifficulty:'normal', soloBots:1,
   mapMode:'vote', mapVotes:[null,null,null,null], mapAnnouncement:'',
   players:[0,1,2,3].map(i=>({
     id:i, label:'J'+(i+1), name:'Jugador '+(i+1),
@@ -2004,8 +2283,9 @@ const state = {
     team:i<2?'AZUL':'ROJO', lifeIndex:0, hp:100, superCharge:0, alive:true,
     x:0,y:0,vx:0,vy:0,angle:i<2?45:135,facing:i<2?1:-1,
     walk:0,moving:false,grounded:false,hurt:0,invuln:0,ready:true,shootT:0,deadT:0,fallPeak:0,spawnGrace:0,
-    /* Sala QR: source 'local' = esta pantalla, 'phone' = su teléfono */
-    source:'local', connected:false, connId:null, token:null, lastSeen:0, weapon:null,
+    /* source: 'local' esta pantalla · 'phone' mando QR · 'online'
+       invitado con vista completa · 'bot' controlado por la IA */
+    source:'local', connected:false, connId:null, token:null, lastSeen:0, weapon:null, botName:'',
     remoteHeld:{left:false,right:false,angleUp:false,angleDown:false,fire:false}
   })),
   battle:{ active:false, phase:'aim', turnPhase:'move', moveEnergy:MOVE_MAX,
@@ -2013,6 +2293,7 @@ const state = {
     turn:0, timeLeft:30, wind:0,
     charging:false, chargingBy:null, power:0, projectiles:[], particles:[], texts:[],
     flashes:[], rings:[], shake:0, hitstop:0, nextIn:0, frame:0, victoryTimeout:null, settleFrames:0,
+    craters:[], battleId:0, mirrorId:0, cratersApplied:0, botPlan:null,
     bg:null, terrain:null, mask:null, liquidGrad:null, map:null },
   held:{ left:false, right:false, angleUp:false, angleDown:false }
 };
@@ -2033,9 +2314,83 @@ function isTeams(){ return state.playerCount===4 && state.mode==='teams'; }
 function displayColor(p){
   return isTeams() ? teamInfo(p).color : PLAYER_COLORS[p.id];
 }
-/* Un jugador por teléfono solo cuenta como listo si está conectado y confirmó */
+const BOT_NAMES=['TUERCA','CIRCUITO','PIXEL','GLITCH'];
+const BOT_DIFF_LABEL={facil:'Fácil',normal:'Normal',mamado:'Mamado'};
+function isRemoteSource(src){ return src==='phone'||src==='online'; }
+function isBot(p){ return !!p && p.source==='bot'; }
+function sourceLabel(p){
+  if(p.source==='bot') return 'Bot 🤖 · '+BOT_DIFF_LABEL[state.botDifficulty];
+  if(p.source==='online') return p.connected?'Online conectado':'Esperando invitado online…';
+  if(p.source==='phone') return p.connected?'Teléfono conectado':'Esperando teléfono…';
+  return 'En esta pantalla';
+}
+/* Listo: local y bot confirman en el host; teléfono/online deben
+   estar conectados y haber confirmado desde su pantalla. */
 function slotReady(p){
-  return p.ready && (p.source!=='phone' || p.connected);
+  if(p.source==='bot') return true;
+  return p.ready && (!isRemoteSource(p.source) || p.connected);
+}
+/* El bot elige guerrero distinto sin repetir, se pone listo solo y
+   vota un mapa al azar. */
+function ensureBotSetup(p,reroll){
+  p.botName='🤖 '+BOT_NAMES[p.id%BOT_NAMES.length];
+  p.name=p.botName;
+  p.ready=true; p.connected=false;
+  const taken=activePlayers().filter(pl=>pl.id!==p.id).map(pl=>pl.bugId);
+  if(reroll || taken.includes(p.bugId)){
+    const free=BUGS.filter(b=>!taken.includes(b.id));
+    if(free.length) p.bugId=free[Math.floor(Math.random()*free.length)].id;
+  }
+  if(!state.mapVotes[p.id])
+    state.mapVotes[p.id]=MAPS[Math.floor(Math.random()*MAPS.length)].id;
+}
+/* Cambia el tipo de un slot: humano local / teléfono QR / online / bot.
+   Al salir de remoto se cierra su conexión; el host sigue autoritativo. */
+function setSlotSource(slot,source){
+  const p=state.players[slot];
+  if(!p || !['local','phone','online','bot'].includes(source)) return;
+  if(p.source===source){ if(source==='bot') ensureBotSetup(p,false); return; }
+  if(typeof net!=='undefined' && net.conns && net.conns[slot]){
+    const conn=net.conns[slot];
+    try{ conn.send({t:'kicked',msg:'El host cambió a '+p.label+' a otro tipo de jugador.'}); }catch(e){}
+    try{ conn.close(); }catch(e){}
+    delete net.conns[slot];
+    if(net.connKind) delete net.connKind[slot];
+  }
+  if(state.battle.charging && state.battle.chargingBy===slot){
+    state.battle.charging=false; state.battle.chargingBy=null; state.battle.power=0; setPowerUI(0);
+  }
+  p.source=source; p.connected=false; p.connId=null; p.token=null;
+  p.remoteHeld={left:false,right:false,angleUp:false,angleDown:false,fire:false};
+  if(source==='bot') ensureBotSetup(p,true);
+  else{
+    if(p.botName && p.name===p.botName) p.name='Jugador '+(slot+1);
+    p.botName='';
+    p.ready=(source==='local');
+  }
+  if(state.screen==='lobby') renderLobby();
+  else { if(typeof renderRoom==='function') renderRoom(); renderHud(); }
+  updateLocalBar();
+  if(typeof broadcastState==='function') broadcastState();
+}
+function setBotDifficulty(diff){
+  if(!BOT_DIFF_LABEL[diff]) return;
+  state.botDifficulty=diff;
+  if(state.screen==='lobby') renderLobby();
+  if(typeof broadcastState==='function') broadcastState();
+}
+/* Partida rápida: 1 humano en esta pantalla contra 1-3 bots. */
+function playSoloVsBots(botCount){
+  const n=Math.max(1,Math.min(3,botCount|0||state.soloBots||1));
+  state.soloBots=n;
+  setPlayerCount(n+1);
+  if(state.playerCount<4) state.mode='ffa';
+  setSlotSource(0,'local');
+  state.players[0].ready=true;
+  for(let i=1;i<=n;i++) setSlotSource(i,'bot');
+  state.selectedSlot=0;
+  if(state.screen!=='lobby') switchScreen('lobby'); else renderLobby();
+  showBanner('Solo contra '+n+' bot'+(n===1?'':'s')+' · dificultad '+BOT_DIFF_LABEL[state.botDifficulty]);
 }
 /* --- Selección de mapa: votación / aleatorio / elegido en PC --- */
 function mapVoteCounts(){
@@ -2099,6 +2454,7 @@ function setMode(mode){
   assignTeams();
   renderLobby();
   updateLocalBar();
+  if(typeof broadcastState==='function') broadcastState();
 }
 function setPlayerCount(n){
   const oldCount=state.playerCount;
@@ -2107,7 +2463,7 @@ function setPlayerCount(n){
   if(typeof net!=='undefined' && net.roomOpen && state.playerCount>oldCount){
     for(let i=oldCount;i<state.playerCount;i++){
       const p=state.players[i];
-      if(!p.connected){ p.source='phone'; p.ready=false; }
+      if(!p.connected && p.source==='local'){ p.source='online'; p.ready=false; }
     }
   }
   if(state.playerCount<4) state.mode='ffa';
@@ -2120,8 +2476,9 @@ function setPlayerCount(n){
   activePlayers().forEach(p=>{
     if(used.has(p.bugId)){
       const free=BUGS.find(b=>!used.has(b.id));
-      if(free){ p.bugId=free.id; p.ready=false; }
+      if(free){ p.bugId=free.id; if(p.source!=='bot') p.ready=false; }
     }
+    if(p.source==='bot') ensureBotSetup(p,false);
     used.add(p.bugId);
   });
   renderLobby();
@@ -2413,8 +2770,9 @@ function startIntro(){ renderIntroCard(); startIntroTimer(); }
 const introCache={};
 function buildIntroScene(bug){
   if(introCache[bug.id]) return introCache[bug.id];
-  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const c=document.createElement('canvas'); c.width=W*RENDER_SCALE; c.height=H*RENDER_SCALE;
   const ctx=c.getContext('2d');
+  ctx.scale(RENDER_SCALE,RENDER_SCALE);
   ctx.fillStyle=bug.dark; ctx.fillRect(0,0,W,H);
   ctx.save(); ctx.globalAlpha=0.30; ctx.fillStyle=bug.main;
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(760,0); ctx.lineTo(430,H); ctx.lineTo(0,H);
@@ -2504,7 +2862,8 @@ function buildIntroScene(bug){
 function drawIntro(now){
   const canvas=$('introCanvas'), ctx=canvas.getContext('2d');
   const bug=BUGS[state.introIndex];
-  ctx.drawImage(buildIntroScene(bug),0,0);
+  ctx.setTransform(RENDER_SCALE,0,0,RENDER_SCALE,0,0);
+  ctx.drawImage(buildIntroScene(bug),0,0,W,H);
   ctx.fillStyle=bug.accent;
   for(let i=0;i<18;i++){
     const x=(i*173)%800+30, y=(i*97)%560+40;
@@ -2549,7 +2908,7 @@ function renderLobby(){
   const selP=state.players[state.selectedSlot];
   $('mapModeNote').textContent=
     state.mapMode==='vote'
-      ? 'Cada teléfono vota desde su control; en esta pantalla vota el jugador seleccionado ('+selP.label+(selP.source==='phone'?' está en teléfono: vota desde ahí':'')+') tocando un mapa. Gana el más votado; empate = sorteo entre empatados.'
+      ? 'Cada quien vota desde su pantalla (teléfono, online y bots ya votaron al azar); en esta pantalla vota el jugador seleccionado ('+selP.label+(selP.source!=='local'?' no juega en esta pantalla':'')+') tocando un mapa. Gana el más votado; empate = sorteo entre empatados.'
       : state.mapMode==='random'
       ? 'Al pulsar «¡A luchar!» la PC sortea el mapa y lo anuncia en la pantalla y en los teléfonos.'
       : 'La PC elige el mapa tocando una tarjeta y ese se juega.';
@@ -2557,7 +2916,7 @@ function renderLobby(){
   $('mapSelector').innerHTML=MAPS.map(m=>{
     const voters=activePlayers().filter(pl=>state.mapVotes[pl.id]===m.id);
     const isHostPick=state.mapMode==='host'&&state.mapId===m.id;
-    const myVote=state.mapMode==='vote'&&selP.source!=='phone'&&state.mapVotes[selP.id]===m.id;
+    const myVote=state.mapMode==='vote'&&selP.source==='local'&&state.mapVotes[selP.id]===m.id;
     return `
     <button type="button" class="map-card${isHostPick||myVote?' on':''}" data-map="${m.id}"
       ${state.mapMode==='random'?'disabled':''} aria-pressed="${isHostPick||myVote}">
@@ -2574,7 +2933,7 @@ function renderLobby(){
       if(state.mapMode==='host'){ state.mapId=card.dataset.map; state.mapAnnouncement=''; }
       else if(state.mapMode==='vote'){
         const me=state.players[state.selectedSlot];
-        if(me.source==='phone') return; /* su voto sale de su teléfono */
+        if(me.source!=='local') return; /* su voto sale de su pantalla / del bot */
         voteForMap(me.id,card.dataset.map);
       } else return;
       renderLobby();
@@ -2589,8 +2948,10 @@ function renderLobby(){
   $('lobbyPlayersGrid').innerHTML=activePlayers().map((p,i)=>{
     const bug=bugById(p.bugId);
     const team=teamInfo(p);
-    const slotState=p.source==='phone'
-      ? (p.connected?('Teléfono conectado'+(p.name&&p.name!=='Jugador '+(i+1)?' · '+escapeHtml(p.name):'')):'Esperando teléfono…')
+    const slotState=p.source==='bot'
+      ? escapeHtml(p.name)+' · Bot '+BOT_DIFF_LABEL[state.botDifficulty]
+      : isRemoteSource(p.source)
+      ? (p.connected?((p.source==='online'?'Online':'Teléfono')+' conectado'+(p.name&&p.name!=='Jugador '+(i+1)?' · '+escapeHtml(p.name):'')):(p.source==='online'?'Esperando invitado online…':'Esperando teléfono…'))
       : 'En esta pantalla';
     return `
     <button type="button" class="player-card${state.selectedSlot===i?' on':''}" data-player="${i}"
@@ -2600,15 +2961,25 @@ function renderLobby(){
       <div class="bug-name">${bug.name}</div>
       <div class="bug-species">${bug.species}</div>
       <div class="lives">♥♥♥ 100 → 70 → 45 HP</div>
-      <div class="bug-species" style="font-weight:900;color:${p.source==='phone'&&p.connected?'#c9f0a8':'var(--muted)'}">${slotState}</div>
-      <span class="ready-tag${p.ready&&slotReady(p)?'':' no'}">${slotReady(p)?'✓ Listo':(p.source==='phone'&&!p.connected?'Sin teléfono':'Sin confirmar')}</span>
+      <div class="bug-species" style="font-weight:900;color:${(isRemoteSource(p.source)&&p.connected)||p.source==='bot'?'#c9f0a8':'var(--muted)'}">${slotState}</div>
+      <span class="ready-tag${slotReady(p)?'':' no'}">${slotReady(p)?'✓ Listo':(isRemoteSource(p.source)&&!p.connected?(p.source==='online'?'Sin invitado':'Sin teléfono'):'Sin confirmar')}</span>
       ${teams?`<span class="team-tag" style="background:${team.color}">${team.name} · ${team.members}</span>`:''}
     </button>`;
   }).join('');
   const allReady=activePlayers().every(slotReady);
+  const hasHuman=activePlayers().some(p=>p.source!=='bot');
   const startBtn=$('btnStartBattle');
-  startBtn.disabled=!allReady;
-  startBtn.textContent=allReady?'¡A luchar!':'Faltan jugadores ('+activePlayers().filter(slotReady).length+'/'+count+' listos)';
+  startBtn.disabled=!allReady||!hasHuman;
+  startBtn.textContent=!hasHuman?'Añade al menos un humano'
+    : allReady?'¡A luchar!':'Faltan jugadores ('+activePlayers().filter(slotReady).length+'/'+count+' listos)';
+  document.querySelectorAll('[data-solo-bots]').forEach(btn=>{
+    btn.classList.toggle('on',+btn.dataset.soloBots===state.soloBots);
+    btn.setAttribute('aria-pressed',+btn.dataset.soloBots===state.soloBots?'true':'false');
+  });
+  document.querySelectorAll('[data-bot-diff]').forEach(btn=>{
+    btn.classList.toggle('on',btn.dataset.botDiff===state.botDifficulty);
+    btn.setAttribute('aria-pressed',btn.dataset.botDiff===state.botDifficulty?'true':'false');
+  });
   $('lobbyPlayersGrid').querySelectorAll('.player-card').forEach(card=>{
     const p=state.players[+card.dataset.player];
     drawBugInBox(card.querySelector('canvas'),p.bugId,performance.now());
@@ -2631,12 +3002,21 @@ function updateLobbyPick(){
   const teams=isTeams();
   const teamSuffix=teams?' · '+teamInfo(p).name+' ('+teamInfo(p).members+')':'';
   const grid=$('bugGrid'), readyBtn=$('btnReady');
-  if(p.source==='phone'){
-    $('localPickTitle').textContent=p.label+' · teléfono'+teamSuffix;
-    $('localPickNote').textContent=p.connected
-      ? (p.name+' está conectado: elige su guerrero ('+bug.name+') y confirma desde su teléfono.'
+  $('sourceLabel').textContent=p.label+' juega como';
+  document.querySelectorAll('#sourceSeg [data-source]').forEach(btn=>{
+    btn.classList.toggle('on',btn.dataset.source===p.source);
+    btn.setAttribute('aria-pressed',btn.dataset.source===p.source?'true':'false');
+  });
+  if(p.source!=='local'){
+    $('localPickTitle').textContent=p.label+' · '+(p.source==='bot'?'bot 🤖':p.source==='online'?'online':'teléfono QR')+teamSuffix;
+    $('localPickNote').textContent=p.source==='bot'
+      ? p.name+' ('+bug.name+') · dificultad '+BOT_DIFF_LABEL[state.botDifficulty]+' · ya votó mapa y está listo. Cambia la dificultad en la barra de abajo.'
+      : p.connected
+      ? (p.name+' está conectado: elige su guerrero ('+bug.name+'), vota y confirma desde su pantalla.'
          +(p.ready?' Ya está listo.':' Aún está eligiendo…'))
-      : 'Esperando a que escanee el QR o teclee el código de sala. Su guerrero lo elige desde su teléfono.';
+      : (p.source==='online'
+        ? 'Esperando invitado online: crea la sala y comparte la invitación o el código. Verá la batalla en su pantalla.'
+        : 'Esperando a que escanee el QR o teclee el código de sala. Su guerrero lo elige desde su teléfono.');
     grid.innerHTML='';
     grid.classList.add('hidden');
     readyBtn.classList.add('hidden');
@@ -2659,7 +3039,7 @@ function updateLobbyPick(){
     btn.addEventListener('click',()=>{
       if(btn.disabled) return;
       const me=state.players[state.selectedSlot];
-      if(me.source==='phone') return; /* su guerrero se elige en su teléfono */
+      if(me.source!=='local') return; /* su guerrero se elige en su pantalla / lo elige el bot */
       if(activePlayers().some(pl=>pl.id!==me.id && pl.bugId===btn.dataset.bug)) return;
       me.bugId=btn.dataset.bug; me.ready=false; /* cambiar de bicho exige reconfirmar */
       renderLobby();
@@ -2677,10 +3057,11 @@ function updateLocalBar(){
   const turnP=state.players[b.turn];
   const inBattle=state.screen==='battle' && b.active && b.phase!=='over' && !!turnP;
   scheduleFit();
-  const phoneTurn=inBattle && turnP.source==='phone';
+  const phoneTurn=inBattle && turnP.source!=='local';
   bar.classList.toggle('hidden',!inBattle);
   document.body.classList.toggle('local-turn',inBattle && !phoneTurn);
   document.body.classList.toggle('phone-turn',phoneTurn);
+  document.body.classList.toggle('bot-turn',inBattle && turnP.source==='bot');
   if(!inBattle) return;
   const note=$('localBarNote'), controls=$('localControls');
   note.classList.toggle('hidden',!phoneTurn);
@@ -2688,8 +3069,12 @@ function updateLocalBar(){
   if(phoneTurn){
     /* Sin botones de mando: el turno se juega en su teléfono. Si perdió
        conexión, el botón de rescate vive en la barra del campo. */
-    note.innerHTML=turnP.connected
-      ? 'Turno de <strong>'+turnP.label+' · '+escapeHtml(bugById(turnP.bugId).name)+'</strong> en su teléfono · '
+    note.innerHTML=turnP.source==='bot'
+      ? 'Turno de <strong>'+escapeHtml(turnP.name)+' · '+escapeHtml(bugById(turnP.bugId).name)+'</strong> (bot '+BOT_DIFF_LABEL[state.botDifficulty]+') · '
+        +(b.phase==='aim'?PHASE_LABEL[b.turnPhase]:'disparo en curso…')
+        +(turnP.weapon?' · 🎁 '+WEAPONS[turnP.weapon].name:'')
+      : turnP.connected
+      ? 'Turno de <strong>'+turnP.label+' · '+escapeHtml(bugById(turnP.bugId).name)+'</strong> '+(turnP.source==='online'?'online, en su pantalla':'en su teléfono')+' · '
         +(b.phase==='aim'?PHASE_LABEL[b.turnPhase]:'disparo en curso…')
         +(turnP.weapon?' · 🎁 '+WEAPONS[turnP.weapon].name:'')
       : '<strong>'+turnP.label+'</strong> perdió conexión: espera a que vuelva o toma su control en esta pantalla arriba.';
@@ -2855,9 +3240,11 @@ function collectPickups(){
     }
   }
 }
-function destroyTerrain(cx,cy,r){
+function destroyTerrain(cx,cy,r,record){
   const b=state.battle;
+  if(record!==false && b.craters) b.craters.push([Math.round(cx),Math.round(cy),Math.round(r)]);
   const ctx=b.terrain.getContext('2d');
+  ctx.setTransform(typeof RENDER_SCALE!=='undefined'?RENDER_SCALE:1,0,0,typeof RENDER_SCALE!=='undefined'?RENDER_SCALE:1,0,0);
   ctx.save();
   ctx.globalCompositeOperation='source-atop';
   ctx.fillStyle='rgba(24,12,4,.78)';
@@ -2887,6 +3274,8 @@ function startBattle(){
   b.liquidGrad=lg.createLinearGradient(0,LIQUID_Y,0,H);
   b.liquidGrad.addColorStop(0,map.liquid); b.liquidGrad.addColorStop(1,map.liquidDeep);
   b.projectiles=[]; b.particles=[]; b.texts=[]; b.flashes=[]; b.rings=[];
+  b.craters=[]; b.botPlan=null; b.battleId=(Date.now()%100000000)+Math.floor(Math.random()*1000);
+  activePlayers().forEach(p=>{ if(p.source==='bot') ensureBotSetup(p,false); });
   b.shake=0; b.hitstop=0; b.charging=false; b.chargingBy=null; b.power=0; b.phase='aim'; b.active=true;
   b.turnPhase='move'; b.moveEnergy=MOVE_MAX; b.selectedWeapon='normal';
   b.pickups=[]; b.turnCount=0; b.nextPickupTurn=3;
@@ -2941,7 +3330,7 @@ function startTurn(idx){
   const p=state.players[found], bug=bugById(p.bugId);
   $('turnTag').textContent='Turno '+p.label;
   $('turnTag').style.background=displayColor(p);
-  $('turnName').textContent=bug.name+' · '+p.hp+' HP'+(isTeams()?' · '+teamInfo(p).name:'');
+  $('turnName').textContent=bug.name+(p.source==='bot'?' · '+p.name:'')+' · '+p.hp+' HP'+(isTeams()?' · '+teamInfo(p).name:'');
   $('windLabel').textContent=b.wind===0?'Viento: calma':
     'Viento: '+(b.wind>0?'▶ +'+b.wind:'◀ '+b.wind);
   $('timerLabel').textContent='30';
@@ -3045,7 +3434,8 @@ function renderHud(){
       <div class="hp-bar${pct<32?' low':''}"><i style="width:${pct}%"></i></div>
       <div class="super-bar${p.superCharge>=100?' full':''}"><i style="width:${p.superCharge}%"></i></div>
       <div class="hud-weapon">${p.weapon?'🎁 '+WEAPONS[p.weapon].name:'Sin arma especial'}</div>
-      ${p.source==='phone'?`<div class="hud-team" style="color:${p.connected?'#c9f0a8':'#ffb3b3'}">${p.connected?'Teléfono conectado':'Sin conexión'}</div>`:''}
+      ${p.source==='bot'?`<div class="hud-team" style="color:#c9f0a8">${escapeHtml(p.name)} · ${BOT_DIFF_LABEL[state.botDifficulty]}</div>`
+        :isRemoteSource(p.source)?`<div class="hud-team" style="color:${p.connected?'#c9f0a8':'#ffb3b3'}">${p.connected?(p.source==='online'?'Online conectado':'Teléfono conectado'):'Sin conexión'}</div>`:''}
     </div>`;
   }).join('');
   updateConnLabel();
@@ -3055,16 +3445,16 @@ function updateConnLabel(){
   const label=$('connLabel'), btn=$('btnTakeControl');
   if(!label||!btn) return;
   const b=state.battle, turnP=state.players[b.turn];
-  const phones=activePlayers().filter(p=>p.source==='phone');
+  const phones=activePlayers().filter(p=>isRemoteSource(p.source));
   if(!b.active || !phones.length){ label.classList.add('hidden'); btn.classList.add('hidden'); return; }
   const off=phones.filter(p=>!p.connected);
   label.classList.remove('hidden');
   label.classList.toggle('ok',off.length===0);
   label.textContent=off.length
     ? off.map(p=>p.label).join(', ')+' sin conexión'
-    : 'Teléfonos conectados';
-  /* Si el jugador en turno perdió su teléfono, la PC puede tomar su control */
-  btn.classList.toggle('hidden',!(turnP.source==='phone'&&!turnP.connected&&b.phase==='aim'));
+    : 'Online / teléfonos conectados';
+  /* Si el jugador en turno perdió su conexión, la PC puede tomar su control */
+  btn.classList.toggle('hidden',!(isRemoteSource(turnP.source)&&!turnP.connected&&b.phase==='aim'));
 }
 function setPowerUI(v){
   $('powerFill').style.width=v+'%';
@@ -3076,7 +3466,7 @@ function addText(x,y,text,color,big){
 }
 function spawnParticles(x,y,n,opts){
   const b=state.battle, o=opts||{};
-  for(let i=0;i<n && b.particles.length<420;i++){
+  for(let i=0;i<n && b.particles.length<560;i++){
     const a=Math.random()*Math.PI*2, sp=(o.speed||4)*(0.35+Math.random());
     b.particles.push({
       x,y,vx:Math.cos(a)*sp+(o.vx||0),vy:Math.sin(a)*sp+(o.vy||0)-1,
@@ -3183,9 +3573,10 @@ function explode(x,y,radius,damage,owner,isSuper,opts){
   b.rings.push({x,y,r:10,maxR:radius*1.9,life:20,max:20});
   b.shake=Math.max(b.shake,isSuper?15:9);
   b.hitstop=opts&&opts.hitstop!==undefined?opts.hitstop:(isSuper?5:3);
-  spawnParticles(x,y,isSuper?54:38,{colors:['#fff3d6','#ffd166','#ff8a3c','#f4532a'],speed:6.4,size:5.4});
-  spawnParticles(x,y,20,{colors:['#8a5a2b','#5c3a14','#c9a876'],speed:5,size:5.6,gravity:0.34,shape:'rect'});
-  spawnParticles(x,y-8,14,{colors:['rgba(70,70,80,.85)','rgba(110,110,120,.8)'],speed:1.7,size:11,gravity:-0.05,drag:0.96});
+  spawnParticles(x,y,isSuper?72:52,{colors:['#fff3d6','#ffd166','#ff8a3c','#f4532a'],speed:6.8,size:5.4});
+  spawnParticles(x,y,isSuper?30:20,{colors:['#ffffff','#ffe9b0'],speed:9.5,size:3.2,gravity:0.12}); /* chispas rápidas */
+  spawnParticles(x,y,26,{colors:['#8a5a2b','#5c3a14','#c9a876'],speed:5.4,size:5.6,gravity:0.34,shape:'rect'});
+  spawnParticles(x,y-8,18,{colors:['rgba(70,70,80,.85)','rgba(110,110,120,.8)'],speed:1.9,size:12,gravity:-0.05,drag:0.96});
   audio.explosion(isSuper);
   activePlayers().forEach(target=>{
     if(!target.alive) return;
@@ -3378,7 +3769,7 @@ function stepPlayer(p){
     const bug=bugById(p.bugId);
     /* Inputs sostenidos: del mando local o del teléfono dueño del turno.
        El host valida la fase: fuera de fase se ignora todo. */
-    const held=p.source==='phone'?p.remoteHeld:state.held;
+    const held=p.source==='local'?state.held:p.remoteHeld;
     if(b.turnPhase==='move'&&b.moveEnergy>0){
       let dir=0;
       if(held.left) dir-=1;
@@ -3458,6 +3849,7 @@ function stepBattle(){
   b.frame++;
   if(b.hitstop>0){ b.hitstop--; return; }
   if(b.phase==='aim'){
+    if(typeof botStep==='function') botStep();
     b.timeLeft-=1/60;
     const t=Math.max(0,Math.ceil(b.timeLeft));
     if($('timerLabel').textContent!=String(t)) $('timerLabel').textContent=t;
@@ -3593,6 +3985,219 @@ function stepBattle(){
     if(--r.life<=0) b.rings.splice(i,1);
   }
   if(b.shake>0) b.shake=Math.max(0,b.shake-0.7);
+  /* Invitado online: estado fluido (~30 fps) para ver la batalla
+     sincronizada; el mando QR sigue con el latido de 200 ms. */
+  if(typeof net!=='undefined' && net.role==='host' && b.active &&
+     b.frame%2===0 && Object.keys(net.connKind||{}).some(slot=>net.connKind[slot]==='online'))
+    broadcastState();
+}
+
+
+/* ============================================================
+   BOTS — juegan por las mismas rutas validadas que un humano:
+   energía contada al moverse, fases 1 Mueve → 2 Apunta y dispara,
+   súper solo al 100% (fire() lo bloquea igual). Calculan la
+   trayectoria con viento y fallan según la dificultad.
+   ============================================================ */
+const BOT_DIFF={
+  facil:{ think:[55,95], elevErr:7.5, powerErr:17, moveChance:0.55, weaponChance:0.55, superChance:0.6, aimSpeed:1.1 },
+  normal:{ think:[40,70], elevErr:3.2, powerErr:7.5, moveChance:0.8, weaponChance:0.82, superChance:0.82, aimSpeed:1.7 },
+  mamado:{ think:[28,52], elevErr:1.4, powerErr:3.4, moveChance:0.92, weaponChance:0.94, superChance:0.92, aimSpeed:2.4 },
+};
+function botDiff(){ return BOT_DIFF[state.botDifficulty]||BOT_DIFF.normal; }
+function botGauss(){ return (Math.random()+Math.random()+Math.random()-1.5)/1.5; } /* -1..1 */
+function botRivals(p){
+  return activePlayers().filter(pl=>pl.alive && pl.id!==p.id &&
+    !(isTeams() && pl.team===p.team));
+}
+function botPickTarget(p){
+  const rivals=botRivals(p);
+  if(!rivals.length) return null;
+  if(state.botDifficulty==='facil' && Math.random()<0.45)
+    return rivals[Math.floor(Math.random()*rivals.length)];
+  /* Prefiere rival débil y alcanzable; nunca a su compañero en 2v2. */
+  return rivals.slice().sort((a,b)=>
+    (a.hp+Math.abs(a.x-p.x)*0.06)-(b.hp+Math.abs(b.x-p.x)*0.06))[0];
+}
+/* Simula el proyectil con la física real (gravedad, viento, velocidad
+   por arma) y devuelve la distancia mínima al objetivo y el impacto. */
+function botSimulate(p,target,elev,power,kind,isSuper){
+  const savedAngle=p.angle, savedFacing=p.facing;
+  p.facing=target.x>=p.x?1:-1;
+  p.angle=p.facing===1?elev:180-elev;
+  const org=weaponOrigin(p);
+  const rad=p.angle*Math.PI/180;
+  let speed,gravity=0.42,windFactor=1;
+  if(isSuper) speed=17.5;
+  else if(kind==='grenade') speed=6+(power/100)*11;
+  else if(kind==='rocket'){ speed=9+(power/100)*13; gravity=0; windFactor=0; }
+  else if(kind==='cluster') speed=6.5+(power/100)*14.5;
+  else if(kind==='dynamite') speed=4.5+(power/100)*7.5;
+  else if(kind==='shotgun'){ speed=15+(power/100)*6; gravity=0.1; windFactor=0.3; }
+  else speed=6.5+(power/100)*14.5;
+  let x=org.x,y=org.y,vx=Math.cos(rad)*speed,vy=-Math.sin(rad)*speed;
+  const hb=hitBox(target), tx=target.x, ty=hb.cy;
+  let minDist=1e9, impactX=x, impactY=y;
+  for(let i=0;i<260;i++){
+    vx+=state.battle.wind*0.014*windFactor; vy+=gravity; x+=vx; y+=vy;
+    const d=Math.hypot(x-tx,y-ty);
+    if(d<minDist) minDist=d;
+    impactX=x; impactY=y;
+    if(x<target.x-hb.halfW-6||x>target.x+hb.halfW+6||y<target.y-hb.h-6||y>target.y+6){
+      /* fuera de la caja: sigue hasta terreno/líquido */
+    } else if(i>4){ minDist=Math.min(minDist,4); break; }
+    if(isSolid(x,y)||y>=LIQUID_Y+4||x<-30||x>W+30) break;
+  }
+  p.angle=savedAngle; p.facing=savedFacing;
+  return {minDist:minDist,impactX:impactX,impactY:impactY};
+}
+function botBestShot(p,target,kind,isSuper){
+  let best=null;
+  const powers=isSuper?[100]:(kind==='shotgun'?[55,70,85,100]:[18,26,34,42,50,58,66,74,82,90,100]);
+  for(let elev=12;elev<=82;elev+=2.5){
+    for(const power of powers){
+      const sim=botSimulate(p,target,elev,power,kind,isSuper);
+      let score=sim.minDist;
+      /* Evita explotarse a sí mismo o a su compañero. */
+      const selfD=Math.hypot(sim.impactX-p.x,sim.impactY-(p.y-40));
+      if(selfD<120) score+=(120-selfD)*3.2;
+      if(isTeams()){
+        const mate=activePlayers().find(pl=>pl.alive&&pl.id!==p.id&&pl.team===p.team);
+        if(mate){
+          const mateD=Math.hypot(sim.impactX-mate.x,sim.impactY-(mate.y-40));
+          if(mateD<110) score+=(110-mateD)*2.6;
+        }
+      }
+      if(!best||score<best.score) best={elev:elev,power:power,score:score,minDist:sim.minDist};
+    }
+  }
+  return best;
+}
+function botPlanMove(p,target){
+  const b=state.battle, d=botDiff();
+  let dest=p.x, wantPickup=null;
+  /* Caja cercana que vale la pena: sin arma o a tiro de caminata. */
+  const pickups=(b.pickups||[]).filter(pk=>pk.landed);
+  if(pickups.length && (!p.weapon || Math.random()<0.35)){
+    const near=pickups.slice().sort((a,c)=>Math.abs(a.x-p.x)-Math.abs(c.x-p.x))[0];
+    if(Math.abs(near.x-p.x)<310 && Math.abs(near.y-(p.y-22))<185){
+      wantPickup=near; dest=near.x;
+    }
+  }
+  if(!wantPickup && target){
+    const dist=Math.abs(target.x-p.x);
+    if(Math.random()<d.moveChance){
+      if(dist<230) dest=p.x+(p.x<target.x?-1:1)*(150+Math.random()*130); /* alejarse del quemarropa */
+      else if(dist>580) dest=p.x+(target.x>p.x?1:-1)*(140+Math.random()*170);
+      else dest=p.x+(Math.random()-0.5)*230;
+    }
+  }
+  dest=Math.max(56,Math.min(W-56,dest));
+  const top=groundTopAt(dest);
+  if(top===null||top>LIQUID_Y-64) dest=p.x; /* no caminar al líquido */
+  return {dest:dest,pickup:wantPickup};
+}
+function botStep(){
+  const b=state.battle;
+  if(!b.active||b.phase!=='aim') return;
+  const p=state.players[b.turn];
+  if(!p||p.source!=='bot'||!p.alive) return;
+  const d=botDiff();
+  let plan=b.botPlan;
+  if(!plan||plan.slot!==p.id||plan.turnCount!==b.turnCount){
+    const target=botPickTarget(p);
+    const move=botPlanMove(p,target);
+    plan=b.botPlan={ slot:p.id, turnCount:b.turnCount, stage:'think',
+      timer:d.think[0]+Math.random()*(d.think[1]-d.think[0]),
+      targetId:target?target.id:-1, dest:move.dest, pickup:move.pickup,
+      frames:0, stuck:0, lastX:p.x, jumpCool:0, elevTarget:null,
+      powerTarget:60, useSuper:false, kind:'normal' };
+    addText(p.x,p.y-150,'🤖 '+p.name.replace('🤖 ','')+' pensando…','#c9f0a8');
+  }
+  plan.frames++;
+  const target=state.players[plan.targetId]&&state.players[plan.targetId].alive
+    ?state.players[plan.targetId]:botPickTarget(p);
+  if(target) plan.targetId=target.id;
+  /* Red de seguridad: el turno del bot nunca cuelga la partida. */
+  if(b.timeLeft<2.2 && b.turnPhase==='move'){ advanceTurnPhase(p); return; }
+  if(plan.frames>60*20){
+    if(b.turnPhase==='move') advanceTurnPhase(p);
+    else if(b.charging) fire(false);
+    else { b.power=Math.max(b.power,42); fire(plan.useSuper&&p.superCharge>=100); }
+    return;
+  }
+  if(plan.timer>0){ plan.timer--; return; }
+
+  if(b.turnPhase==='move'){
+    plan.stage='move';
+    const dx=plan.dest-p.x;
+    p.remoteHeld.left=dx<-14; p.remoteHeld.right=dx>14;
+    if(plan.jumpCool>0) plan.jumpCool--;
+    const moved=Math.abs(p.x-plan.lastX);
+    if((p.remoteHeld.left||p.remoteHeld.right)&&p.grounded&&moved<0.25) plan.stuck++;
+    else plan.stuck=0;
+    plan.lastX=p.x;
+    const dir=dx>0?1:-1;
+    const aheadTop=groundTopAt(p.x+dir*36);
+    const pickupAbove=plan.pickup&&Math.abs(plan.pickup.x-p.x)<78&&plan.pickup.y<p.y-64;
+    if(p.grounded&&plan.jumpCool<=0&&b.moveEnergy>JUMP_COST+8&&
+       (plan.stuck>16||pickupAbove||(aheadTop!==null&&aheadTop<p.y-52&&Math.abs(dx)>40))){
+      jumpPlayer(p); plan.jumpCool=55; plan.stuck=0;
+    }
+    if(Math.abs(dx)<=14||b.moveEnergy<=10||plan.frames>60*9){
+      p.remoteHeld.left=false; p.remoteHeld.right=false;
+      advanceTurnPhase(p);
+      plan.timer=18+Math.random()*22; /* pausa humana antes de apuntar */
+      plan.stage='aimThink';
+    }
+    return;
+  }
+
+  /* Fase 2: apuntar y disparar */
+  if(plan.stage!=='aim'&&plan.stage!=='charge'){
+    plan.stage='aim';
+    if(!target){ /* sin rivales vivos: tiro de celebración al aire */
+      plan.elevTarget=70; plan.powerTarget=35; plan.kind='normal'; plan.useSuper=false;
+    } else {
+      p.facing=target.x>=p.x?1:-1;
+      p.angle=p.facing===1?elevationOf(p):180-elevationOf(p);
+      const dist=Math.abs(target.x-p.x);
+      plan.useSuper=p.superCharge>=100 &&
+        (target.hp<=48||Math.random()<d.superChance);
+      let kind='normal';
+      if(!plan.useSuper&&p.weapon&&Math.random()<d.weaponChance){
+        if(p.weapon==='shotgun') kind=dist<430?'shotgun':'normal';
+        else if(p.weapon==='dynamite') kind=dist>170?'dynamite':'normal';
+        else kind=p.weapon;
+      }
+      plan.kind=kind;
+      b.selectedWeapon=kind!=='normal'?'special':'normal';
+      const best=botBestShot(p,target,kind,plan.useSuper);
+      plan.elevTarget=Math.max(5,Math.min(85,best.elev+botGauss()*d.elevErr));
+      plan.powerTarget=Math.max(10,Math.min(100,best.power+botGauss()*d.powerErr));
+      plan.bestDist=best.minDist;
+    }
+  }
+  if(plan.stage==='aim'){
+    const cur=elevationOf(p), diff=plan.elevTarget-cur;
+    if(Math.abs(diff)>1.2){
+      setElevationFor(p,cur+Math.sign(diff)*Math.min(Math.abs(diff),d.aimSpeed));
+      return;
+    }
+    setElevationFor(p,plan.elevTarget);
+    if(plan.useSuper){
+      if(p.superCharge>=100) fire(true); /* fire() vuelve a validar el 100% */
+      else { plan.useSuper=false; plan.stage='charge'; startChargeFor(p); }
+      return;
+    }
+    plan.stage='charge';
+    startChargeFor(p);
+    return;
+  }
+  if(plan.stage==='charge'){
+    if(!b.charging){ startChargeFor(p); return; }
+    if(b.power>=plan.powerTarget||b.timeLeft<1.6) fire(false);
+  }
 }
 
 /* ---------------- Batalla: render ---------------- */
@@ -3604,6 +4209,14 @@ function ell(ctx,x,y,rx,ry,rot,fill,lw){
 function circ(ctx,x,y,r,fill,lw){ ell(ctx,x,y,r,r,0,fill,lw); }
 function drawProjectile(ctx,pr){
   const bug=bugById(pr.bugId);
+  /* estela luminosa corta detrás del proyectil */
+  ctx.save();
+  for(let i=1;i<=3;i++){
+    ctx.globalAlpha=0.16/i;
+    ctx.fillStyle=bug.accent;
+    ctx.beginPath(); ctx.arc(pr.x-pr.vx*i*1.6,pr.y-pr.vy*i*1.6,pr.isSuper?13:9,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
   if(pr.kind&&pr.kind!=='normal'){
     const ang0=Math.atan2(pr.vy,pr.vx);
     ctx.save(); ctx.translate(pr.x,pr.y);
@@ -3744,6 +4357,13 @@ function drawPickup(ctx,pk,now){
       ctx.lineTo(x-9+Math.cos(a)*21,y+5+Math.sin(a)*21); ctx.stroke();
     });
   }
+  /* destellos alrededor de la caja */
+  ctx.fillStyle='#fff3d6';
+  for(let i=0;i<4;i++){
+    const a=now*0.004+pk.sway+i*Math.PI/2;
+    const sx=x+Math.cos(a)*31, sy=y+Math.sin(a)*24;
+    ctx.fillRect(sx-1.4,sy-4.4,2.8,8.8); ctx.fillRect(sx-4.4,sy-1.4,8.8,2.8);
+  }
   /* nombre del arma */
   ctx.font='900 15px Inter, sans-serif';
   const label=w.name, tw=ctx.measureText(label).width+18;
@@ -3756,19 +4376,20 @@ function drawPickup(ctx,pk,now){
   ctx.fillText(label,x,ly+12);
   ctx.restore();
 }
-function renderBattle(now){
+function renderBattle(now,canvasEl){
   const b=state.battle;
-  const canvas=$('battleCanvas'), ctx=canvas.getContext('2d');
+  const canvas=canvasEl||$('battleCanvas'), ctx=canvas.getContext('2d');
+  ctx.setTransform(typeof RENDER_SCALE!=='undefined'?RENDER_SCALE:1,0,0,typeof RENDER_SCALE!=='undefined'?RENDER_SCALE:1,0,0);
   ctx.save();
   if(b.shake>0) ctx.translate((Math.random()-0.5)*b.shake,(Math.random()-0.5)*b.shake);
-  if(b.bg) ctx.drawImage(b.bg,0,0);
+  if(b.bg) ctx.drawImage(b.bg,0,0,W,H);
   // nubes a la deriva
   const cloudColor=b.map&&b.map.moon?'#8fb8d8':'#fff0dd';
   for(let i=0;i<3;i++){
     const cx=((now*0.008*(i+1)+i*470)%(W+360))-180;
     drawCloud(ctx,cx,66+i*56,0.85,cloudColor,b.map&&b.map.moon?0.13:0.34);
   }
-  if(b.terrain) ctx.drawImage(b.terrain,0,0);
+  if(b.terrain) ctx.drawImage(b.terrain,0,0,W,H);
   if(b.pickups) b.pickups.forEach(pk=>drawPickup(ctx,pk,now));
 
   // líquido animado
@@ -3794,27 +4415,8 @@ function renderBattle(now){
   }
 
   const turnP=state.players[b.turn];
-  // trayectoria punteada: al apuntar con la palanquita (potencia de
-  // referencia) y al cargar el disparo (potencia real)
-  if(b.active&&b.phase==='aim'&&turnP.alive&&(b.turnPhase==='aim'||b.charging)){
-    const rad=turnP.angle*Math.PI/180;
-    const previewPower=b.charging?b.power:62;
-    const speed=6.5+(previewPower/100)*14.5;
-    const org=weaponOrigin(turnP);
-    let px=org.x, py=org.y;
-    let vx=Math.cos(rad)*speed, vy=-Math.sin(rad)*speed;
-    ctx.fillStyle='#fff3d6';
-    for(let s=0;s<90;s++){
-      vx+=b.wind*0.014; vy+=0.42; px+=vx; py+=vy;
-      if(isSolid(px,py)||py>LIQUID_Y) break;
-      if(s%4===0){
-        ctx.globalAlpha=Math.max(0.15,0.9-s/110);
-        ctx.beginPath(); ctx.arc(px,py,4.6,0,Math.PI*2); ctx.fill();
-      }
-    }
-    ctx.globalAlpha=1;
-  }
-
+  /* Sin línea de trayectoria: el tiro se calcula como en Worms,
+     solo con el ángulo visible y la barra de potencia. */
   // guerreros
   activePlayers().forEach((p,i)=>{
     if(!p.alive && p.deadT<=0) return;
@@ -3840,17 +4442,22 @@ function renderBattle(now){
     });
     ctx.globalAlpha=1;
     if(!p.alive) return;
-    // mira (solo apuntando o disparando; al mover no hay mira)
+    // flechita corta de dirección pegada al arma (sin trayectoria)
     if(showWeapon){
       const rad=p.angle*Math.PI/180;
       const org2=weaponOrigin(p);
-      const mx=org2.x+Math.cos(rad)*34, my=org2.y-Math.sin(rad)*34;
-      ctx.strokeStyle='#ffd166'; ctx.lineWidth=3.4;
-      ctx.beginPath(); ctx.arc(mx,my,10,0,Math.PI*2); ctx.stroke();
+      const mx=org2.x+Math.cos(rad)*30, my=org2.y-Math.sin(rad)*30;
+      const tipX=org2.x+Math.cos(rad)*46, tipY=org2.y-Math.sin(rad)*46;
+      ctx.strokeStyle=OUTLINE; ctx.lineWidth=7; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(org2.x,org2.y); ctx.lineTo(tipX,tipY); ctx.stroke();
+      ctx.strokeStyle='#ffd166'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(org2.x,org2.y); ctx.lineTo(tipX,tipY); ctx.stroke();
+      ctx.fillStyle='#ffd166'; ctx.strokeStyle=OUTLINE; ctx.lineWidth=2.4;
       ctx.beginPath();
-      ctx.moveTo(mx-16,my); ctx.lineTo(mx-6,my); ctx.moveTo(mx+6,my); ctx.lineTo(mx+16,my);
-      ctx.moveTo(mx,my-16); ctx.lineTo(mx,my-6); ctx.moveTo(mx,my+6); ctx.lineTo(mx,my+16);
-      ctx.stroke();
+      ctx.moveTo(tipX+Math.cos(rad)*11,tipY-Math.sin(rad)*11);
+      ctx.lineTo(tipX+Math.cos(rad+2.55)*11,tipY-Math.sin(rad+2.55)*11);
+      ctx.lineTo(tipX+Math.cos(rad-2.55)*11,tipY-Math.sin(rad-2.55)*11);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
       // ángulo actual junto a la mira, para calcular el tiro
       const elevTxt=Math.round(p.facing===1?p.angle:180-p.angle)+'°';
       ctx.font='900 18px Inter, sans-serif';
@@ -4025,23 +4632,34 @@ function initControls(){
   $('btnGoLobby').addEventListener('click',()=>switchScreen('lobby'));
   $('btnRoom').addEventListener('click',()=>{
     if(state.screen==='battle'){
-      showBanner(net.roomCode?('Sala '+net.roomCode+' · los teléfonos ya están conectados'):'La sala se crea desde el lobby');
+      showBanner(net.roomCode?('Sala '+net.roomCode+' · online y teléfonos conectados'):'La sala se crea desde el lobby');
       return;
     }
     switchScreen('lobby');
     if(!net.roomOpen && !net.peer) createRoom();
     $('roomPanel').scrollIntoView({behavior:'smooth',block:'start'});
   });
-  $('btnJoinMode').addEventListener('click',()=>enterRemoteMode(''));
+  $('btnJoinMode').addEventListener('click',()=>enterRemoteMode('','online'));
   $('btnCreateRoom').addEventListener('click',()=>{
     if(net.roomOpen || net.peer) closeRoom();
     else createRoom();
   });
   $('publicUrl').addEventListener('input',()=>renderRoom());
-  $('btnCopyJoin').addEventListener('click',copyJoinLink);
+  $('btnCopyJoin').addEventListener('click',()=>copyJoinLink('online'));
+  $('btnCopyQr').addEventListener('click',()=>copyJoinLink('phone'));
+  document.querySelectorAll('#sourceSeg [data-source]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ audio.ensure(); setSlotSource(state.selectedSlot,btn.dataset.source); });
+  });
+  $('btnSoloBots').addEventListener('click',()=>{ audio.ensure(); playSoloVsBots(state.soloBots); });
+  document.querySelectorAll('[data-solo-bots]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ state.soloBots=+btn.dataset.soloBots; renderLobby(); });
+  });
+  document.querySelectorAll('[data-bot-diff]').forEach(btn=>{
+    btn.addEventListener('click',()=>setBotDifficulty(btn.dataset.botDiff));
+  });
   $('btnTakeControl').addEventListener('click',()=>{
     const p=state.players[state.battle.turn];
-    if(p.source==='phone' && !p.connected){
+    if(isRemoteSource(p.source) && !p.connected){
       p.source='local'; p.ready=true;
       p.remoteHeld={left:false,right:false,angleUp:false,angleDown:false,fire:false};
       showBanner(p.label+' ahora juega en esta pantalla');
@@ -4065,14 +4683,14 @@ function initControls(){
   });
   $('btnFullscreen').addEventListener('click',()=>toggleFullscreen(false));
   $('btnStartBattle').addEventListener('click',()=>{
-    if(!activePlayers().every(slotReady)) return;
+    if(!activePlayers().every(slotReady)||!activePlayers().some(p=>p.source!=='bot')) return;
     audio.ensure(); startBattle();
   });
   $('btnRematch').addEventListener('click',()=>{ audio.ensure(); startBattle(); });
   $('btnReturnLobby').addEventListener('click',()=>{ switchScreen('lobby'); broadcastState(); });
   $('btnReady').addEventListener('click',()=>{
     const p=state.players[state.selectedSlot];
-    if(p.source==='phone') return; /* confirma desde su teléfono */
+    if(p.source!=='local') return; /* confirma desde su pantalla; el bot ya está listo */
     p.ready=true;
     state.selectedSlot=(state.selectedSlot+1)%state.playerCount;
     if(state.screen==='lobby') renderLobby();
@@ -4148,6 +4766,9 @@ function loop(now){
   const dt=Math.min(100,now-lastTime); lastTime=now;
   if(state.screen==='intro'){
     drawIntro(now);
+  } else if(net.role==='remote'&&net.remote.kind==='online'&&
+            net.remote.snapshot&&net.remote.snapshot.screen==='battle'&&state.battle.active){
+    renderBattle(now,$('remoteBattleCanvas'));
   } else if(state.screen==='battle'){
     accumulator+=dt;
     let guard=0;
@@ -4166,10 +4787,11 @@ function loop(now){
    solo viajan inputs y estado del juego entre host y teléfonos.
    ============================================================ */
 const net={
-  role:'host', peer:null, roomCode:'', roomOpen:false, roomError:'', conns:{},
-  remote:{ peer:null, conn:null, code:'', slot:-1, token:'', name:'',
+  role:'host', peer:null, roomCode:'', roomOpen:false, roomError:'', conns:{}, connKind:{},
+  remote:{ peer:null, conn:null, code:'', slot:-1, token:'', name:'', kind:'online',
     connected:false, everConnected:false, snapshot:null, prevTurnKey:'',
-    bugSig:'', chipBug:'', pingTimer:null, connectSeq:0, heldSent:{} }
+    bugSig:'', chipBug:'', pingTimer:null, connectSeq:0, heldSent:{},
+    lastRenderAt:0, lastRenderKey:'' }
 };
 const ROOM_ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function genRoomCode(){
@@ -4182,13 +4804,16 @@ function sanitizeName(name,slot){
   const clean=String(name||'').replace(/[<>&"']/g,'').trim().slice(0,18);
   return clean || ('Jugador '+(slot+1));
 }
-function joinUrl(){
+/* Invitación online (?online=CODIGO, vista completa) y enlace QR
+   (?join=CODIGO, teléfono solo mando) comparten sala y código. */
+function joinUrl(kind){
   const base=($('publicUrl').value||'').trim();
   if(!base || !net.roomCode) return '';
   try{
     const u=new URL(base);
     if(u.protocol!=='https:' && u.protocol!=='http:') return '';
-    u.searchParams.set('join',net.roomCode);
+    u.searchParams.delete('join'); u.searchParams.delete('online');
+    u.searchParams.set(kind==='phone'?'join':'online',net.roomCode);
     u.hash='';
     return u.toString();
   }catch(e){ return ''; }
@@ -4216,9 +4841,12 @@ function drawQr(url){
   canvas.classList.remove('hidden'); empty.classList.add('hidden');
 }
 function slotStateText(p){
-  if(p.source!=='phone') return 'En esta pantalla'+(p.ready?' · listo':' · sin confirmar');
-  if(!p.connected) return 'Esperando teléfono… escanea el QR';
-  return 'Teléfono conectado · '+p.name+(p.ready?' · listo':' · eligiendo guerrero');
+  if(p.source==='bot') return p.name+' · Bot '+BOT_DIFF_LABEL[state.botDifficulty]+' · listo';
+  if(p.source==='local') return 'En esta pantalla'+(p.ready?' · listo':' · sin confirmar');
+  if(!p.connected) return p.source==='online'
+    ? 'Esperando online…'
+    : 'Esperando teléfono…';
+  return (p.source==='online'?'Online conectado · ':'Teléfono conectado · ')+p.name+(p.ready?' · listo':' · eligiendo');
 }
 function renderRoom(){
   const grid=$('roomGrid'), btn=$('btnCreateRoom');
@@ -4226,64 +4854,66 @@ function renderRoom(){
   if(net.role!=='host') return;
   const hasRoom=!!(net.peer||net.roomCode);
   grid.classList.toggle('hidden',!hasRoom);
-  btn.textContent=hasRoom?'Cerrar sala':'Crear sala con QR';
+  btn.textContent=hasRoom?'Cerrar sala':'Crear sala online';
   btn.classList.toggle('gold',!hasRoom);
   if(!hasRoom) return;
   $('roomCode').textContent=net.roomCode||'------';
   const status=$('roomStatus');
-  const url=joinUrl();
+  const url=joinUrl('phone'), onlineLink=joinUrl('online');
   if(net.roomError){
     status.className='room-status err'; status.textContent=net.roomError;
   } else if(net.roomOpen){
-    const waiting=activePlayers().filter(p=>p.source==='phone'&&!p.connected).length;
+    const waiting=activePlayers().filter(p=>isRemoteSource(p.source)&&!p.connected).length;
     status.className='room-status ok';
     status.textContent=waiting
-      ? 'Sala abierta. Faltan '+waiting+' teléfono(s): que escaneen el QR o tecleen el código.'
-      : 'Sala abierta y todos los teléfonos conectados. ¡A luchar cuando estén listos!';
-    if(!url) status.textContent+=' Pega abajo el enlace público del juego para que aparezca el QR.';
+      ? 'Sala abierta. Faltan '+waiting+' invitado(s): comparte la invitación online o el QR.'
+      : 'Sala abierta y todos conectados. ¡A luchar cuando estén listos!';
+    if(!url) status.textContent+=' Pega abajo el enlace público del juego para generar la invitación y el QR.';
   } else {
     status.className='room-status'; status.textContent='Creando sala… conectando con el servicio de salas.';
   }
   drawQr(url);
-  $('joinLinkText').textContent=url
-    ? 'Enlace de unión: '+url
-    : 'Sin enlace público todavía: el QR aparecerá al pegarlo. El código de sala ya sirve si abren el juego y pulsan «Soy un teléfono».';
-  $('btnCopyJoin').disabled=!url;
+  $('joinLinkText').textContent=onlineLink
+    ? 'Invitación online (vista completa): '+onlineLink
+    : 'Sin enlace público todavía: pégalo para generar la invitación y el QR. El código ya sirve si abren el juego y pulsan «Unirme a una sala».';
+  $('btnCopyJoin').disabled=!onlineLink;
+  $('btnCopyQr').disabled=!url;
   $('slotRows').innerHTML=activePlayers().map(p=>`
     <div class="slot-row">
       <span class="slot-tag" style="background:${displayColor(p)}">${p.label}</span>
-      <span class="slot-state${p.source==='phone'&&p.connected?' ok':''}">${escapeHtml(slotStateText(p))}</span>
-      <button type="button" class="btn" data-slot-toggle="${p.id}">${p.source==='phone'?'Jugar en esta pantalla':'Usar teléfono'}</button>
+      <span class="slot-state${(isRemoteSource(p.source)&&p.connected)||p.source==='bot'?' ok':''}">${escapeHtml(slotStateText(p))}</span>
+      <select data-slot-source="${p.id}" aria-label="Tipo de jugador de ${p.label}">
+        <option value="local"${p.source==='local'?' selected':''}>En esta pantalla</option>
+        <option value="phone"${p.source==='phone'?' selected':''}>Teléfono QR</option>
+        <option value="online"${p.source==='online'?' selected':''}>Online</option>
+        <option value="bot"${p.source==='bot'?' selected':''}>Bot 🤖</option>
+      </select>
     </div>`).join('');
-  $('slotRows').querySelectorAll('[data-slot-toggle]').forEach(b=>
-    b.addEventListener('click',()=>toggleSlotSource(+b.dataset.slotToggle)));
+  $('slotRows').querySelectorAll('[data-slot-source]').forEach(sel=>
+    sel.addEventListener('change',()=>setSlotSource(+sel.dataset.slotSource,sel.value)));
 }
 function toggleSlotSource(slot){
   const p=state.players[slot];
   if(!p) return;
-  if(p.source==='phone'){
-    const conn=net.conns[slot];
-    if(conn){ try{ conn.send({t:'kicked',msg:'La PC pasó a '+p.label+' a jugar en su pantalla.'}); }catch(e){} try{ conn.close(); }catch(e){} }
-    delete net.conns[slot];
-    p.connected=false; p.connId=null; p.token=null;
-    p.source='local'; p.ready=true;
-    p.remoteHeld={left:false,right:false,angleUp:false,angleDown:false,fire:false};
-  } else {
-    p.source='phone'; p.ready=false; p.connected=false;
-  }
-  if(state.screen==='lobby') renderLobby(); else renderRoom();
-  updateLocalBar(); renderHud(); broadcastState();
+  setSlotSource(slot,p.source==='local'?'phone':'local');
 }
 function createRoom(retries){
   retries=retries||0;
+  if(retries===0){
+    let keptLocal=false;
+    activePlayers().forEach(p=>{
+      if(p.source==='bot'){ ensureBotSetup(p,false); return; }
+      if(isRemoteSource(p.source)){ p.ready=false; p.connected=false; return; }
+      if(!keptLocal){ keptLocal=true; p.ready=true; return; } /* el host también juega */
+      p.source='online'; p.ready=false; p.connected=false;
+    });
+  }
   if(typeof Peer==='undefined'){
     net.roomCode=genRoomCode(); net.roomOpen=false;
-    net.roomError='No se pudo cargar la conexión de salas (PeerJS). Revisa el internet de esta PC y vuelve a intentarlo; mientras tanto pueden jugar en esta pantalla.';
-    activePlayers().forEach(p=>{ p.source='phone'; p.ready=false; p.connected=false; });
+    net.roomError='No se pudo cargar la conexión de salas (PeerJS). Revisa el internet de esta PC y vuelve a intentarlo; mientras tanto pueden jugar en esta pantalla o contra bots.';
     renderLobby(); updateLocalBar();
     return;
   }
-  if(retries===0) activePlayers().forEach(p=>{ p.source='phone'; p.ready=false; p.connected=false; });
   net.roomError=''; net.roomOpen=false;
   net.roomCode=genRoomCode();
   let peer;
@@ -4316,12 +4946,16 @@ function createRoom(retries){
   renderLobby(); updateLocalBar();
 }
 function closeRoom(){
-  Object.values(net.conns).forEach(conn=>{ try{ conn.close(); }catch(e){} });
-  net.conns={};
+  Object.values(net.conns).forEach(conn=>{
+    try{ conn.send({t:'roomClosed',msg:'El host cerró la sala. La partida terminó: pide una invitación nueva para volver a jugar.'}); }catch(e){}
+    try{ conn.close(); }catch(e){}
+  });
+  net.conns={}; net.connKind={};
   if(net.peer){ try{ net.peer.destroy(); }catch(e){} net.peer=null; }
   net.roomCode=''; net.roomOpen=false; net.roomError='';
   state.players.forEach(p=>{
-    if(p.source==='phone'){ p.source='local'; p.ready=true; }
+    if(isRemoteSource(p.source)){ p.source='local'; p.ready=true; }
+    if(p.source==='bot') ensureBotSetup(p,false);
     p.connected=false; p.connId=null; p.token=null;
     p.remoteHeld={left:false,right:false,angleUp:false,angleDown:false,fire:false};
   });
@@ -4340,6 +4974,7 @@ function detachConn(conn){
   const slot=slotOfConn(conn);
   if(slot<0) return;
   delete net.conns[slot];
+  if(net.connKind) delete net.connKind[slot];
   const p=state.players[slot];
   p.connected=false; p.connId=null;
   p.remoteHeld={left:false,right:false,angleUp:false,angleDown:false,fire:false};
@@ -4352,27 +4987,32 @@ function detachConn(conn){
 function sendTo(conn,msg){ try{ if(conn&&conn.open) conn.send(msg); }catch(e){} }
 function assignSlot(conn,msg){
   const token=String(msg.token||'').slice(0,40);
+  const kind=msg.kind==='phone'?'phone':'online';
   let slot=-1;
-  /* Reconexión: primero por token (mismo teléfono), luego su slot anterior */
-  if(token) slot=state.players.findIndex(p=>p.token===token && p.source==='phone' && !p.connected);
+  /* Reconexión: primero por token (mismo invitado), luego su slot
+     anterior, luego un slot libre de su tipo, luego cualquier remoto. */
+  if(token) slot=state.players.findIndex(p=>p.token===token && isRemoteSource(p.source) && !p.connected);
   if(slot<0 && Number.isInteger(msg.slot) && msg.slot>=0 && msg.slot<4){
     const p=state.players[msg.slot];
-    if(p.source==='phone' && !p.connected) slot=msg.slot;
+    if(isRemoteSource(p.source) && !p.connected) slot=msg.slot;
   }
-  if(slot<0) slot=activePlayers().findIndex(p=>p.source==='phone' && !p.connected);
+  if(slot<0) slot=activePlayers().findIndex(p=>p.source===kind && !p.connected);
+  if(slot<0) slot=activePlayers().findIndex(p=>isRemoteSource(p.source) && !p.connected);
   if(slot<0){
-    sendTo(conn,{t:'full',msg:'La sala está llena o todos juegan en la PC. Pide al host que suba la cantidad de jugadores o marque un jugador como «Usar teléfono».'});
+    sendTo(conn,{t:'full',msg:'La sala está llena o no hay hueco online/teléfono. Pide al host que suba la cantidad de jugadores o marque un jugador como «Online» o «Teléfono QR».'});
     return;
   }
   const p=state.players[slot];
   if(net.conns[slot] && net.conns[slot]!==conn){ try{ net.conns[slot].close(); }catch(e){} }
   net.conns[slot]=conn;
+  net.connKind[slot]=kind;
+  p.source=kind; /* el slot adopta cómo entró: vista online o mando QR */
   p.connected=true; p.connId=conn.peer; p.token=token||p.token;
   p.name=sanitizeName(msg.name,slot);
   p.lastSeen=Date.now();
   p.remoteHeld={left:false,right:false,angleUp:false,angleDown:false,fire:false};
-  sendTo(conn,{t:'welcome',slot:slot,code:net.roomCode});
-  sendTo(conn,snapshot());
+  sendTo(conn,{t:'welcome',slot:slot,code:net.roomCode,kind:kind});
+  sendTo(conn,snapshot(kind==='online'));
   if(state.screen==='lobby') renderLobby(); else renderRoom();
   updateLocalBar(); renderHud(); broadcastState();
 }
@@ -4381,7 +5021,7 @@ function remoteTurnPlayer(slot,needPhase){
   if(!b.active || b.phase!=='aim' || b.turn!==slot) return null;
   if(needPhase && b.turnPhase!==needPhase) return null; /* fuera de fase: ignorado */
   const p=state.players[slot];
-  return (p.alive && p.source==='phone' && p.connected)?p:null;
+  return (p.alive && isRemoteSource(p.source) && p.connected)?p:null;
 }
 function handleRemoteMessage(conn,msg){
   if(!msg || typeof msg.t!=='string') return;
@@ -4467,13 +5107,14 @@ function handleRemoteMessage(conn,msg){
     return;
   }
 }
-function snapshot(){
+function snapshot(full){
   const b=state.battle;
-  return {
+  const snap={
     t:'state', screen:state.screen, mode:state.mode, teams:isTeams(),
     playerCount:state.playerCount, mapId:state.mapId, mapName:mapById(state.mapId).name,
     mapMode:state.mapMode, mapVotes:state.mapVotes.slice(),
     voteCounts:mapVoteCounts(), mapAnnouncement:state.mapAnnouncement,
+    botDifficulty:state.botDifficulty,
     turn:b.turn, phase:b.phase, turnPhase:b.turnPhase,
     moveEnergy:Math.round(b.moveEnergy), selectedWeapon:b.selectedWeapon,
     active:b.active, wind:b.wind,
@@ -4487,19 +5128,53 @@ function snapshot(){
       id:p.id,label:p.label,name:p.name,bugId:p.bugId,team:p.team,
       ready:p.ready,connected:p.connected,source:p.source,
       hp:p.hp,lifeIndex:p.lifeIndex,superCharge:Math.floor(p.superCharge),weapon:p.weapon,
-      alive:p.alive,angle:Math.round(p.angle)
+      alive:p.alive,angle:Math.round(p.angle),
+      x:Math.round(p.x),y:Math.round(p.y),vx:+p.vx.toFixed(2),vy:+p.vy.toFixed(2),
+      facing:p.facing,walk:+p.walk.toFixed(2),moving:p.moving,grounded:p.grounded,
+      hurt:+p.hurt.toFixed(2),invuln:p.invuln,shootT:p.shootT,deadT:p.deadT
     }))
   };
+  /* Vista completa del invitado online: terreno (plataformas +
+     cráteres), proyectiles, cajas y efectos. El mando QR no lo
+     necesita y recibe solo el snapshot ligero. */
+  if(full && b.active && state.screen==='battle'){
+    snap.battle={
+      id:b.battleId, mapId:b.map?b.map.id:state.mapId,
+      platforms:(b.platforms||[]).map(pl=>({x:pl.x,y:pl.y,w:pl.w,h:pl.h})),
+      craters:(b.craters||[]).slice(),
+      pickups:(b.pickups||[]).map(pk=>({id:pk.id,weapon:pk.weapon,x:Math.round(pk.x),y:Math.round(pk.y),
+        top:pk.top,targetY:pk.targetY,landed:pk.landed,sway:pk.sway})),
+      projectiles:b.projectiles.map(pr=>({ownerId:pr.owner?pr.owner.id:-1,bugId:pr.bugId,kind:pr.kind,
+        x:Math.round(pr.x),y:Math.round(pr.y),vx:+pr.vx.toFixed(2),vy:+pr.vy.toFixed(2),
+        isSuper:!!pr.isSuper,fuse:pr.fuse,age:pr.age})),
+      particles:b.particles.slice(-90).map(pt=>({x:Math.round(pt.x),y:Math.round(pt.y),
+        vx:+pt.vx.toFixed(2),vy:+pt.vy.toFixed(2),life:Math.round(pt.life),maxLife:pt.maxLife,
+        size:pt.size,color:pt.color,gravity:pt.gravity,drag:pt.drag,shape:pt.shape})),
+      texts:b.texts.map(t=>({x:Math.round(t.x),y:Math.round(t.y),text:t.text,color:t.color,life:t.life,vy:t.vy,big:t.big})),
+      flashes:b.flashes.map(f=>({x:Math.round(f.x),y:Math.round(f.y),r:f.r,life:f.life,max:f.max})),
+      rings:b.rings.map(r=>({x:Math.round(r.x),y:Math.round(r.y),r:r.r,maxR:r.maxR,life:r.life,max:r.max})),
+      shake:b.shake
+    };
+  }
+  return snap;
 }
 function broadcastState(){
   if(net.role!=='host') return;
-  const conns=Object.values(net.conns);
-  if(!conns.length) return;
-  const snap=snapshot();
-  conns.forEach(conn=>sendTo(conn,snap));
+  const slots=Object.keys(net.conns);
+  if(!slots.length) return;
+  let light=null, full=null;
+  slots.forEach(slot=>{
+    if(net.connKind[slot]==='online'){
+      if(!full) full=snapshot(true);
+      sendTo(net.conns[slot],full);
+    } else {
+      if(!light) light=snapshot(false);
+      sendTo(net.conns[slot],light);
+    }
+  });
 }
-async function copyJoinLink(){
-  const url=joinUrl();
+async function copyJoinLink(kind){
+  const url=joinUrl(kind==='phone'?'phone':'online');
   if(!url){
     $('roomStatus').className='room-status err';
     $('roomStatus').textContent='Pega primero el enlace público del juego para poder copiar el enlace de unión.';
@@ -4509,12 +5184,14 @@ async function copyJoinLink(){
   try{
     await navigator.clipboard.writeText(url);
     $('roomStatus').className='room-status ok';
-    $('roomStatus').textContent='Enlace de unión copiado. Pásalo a quien vaya a jugar desde su teléfono.';
+    $('roomStatus').textContent=kind==='phone'
+      ? 'Enlace QR copiado: ese teléfono jugará solo como mando.'
+      : 'Invitación online copiada: el invitado verá la batalla en su pantalla desde su casa.';
   }catch(e){
     const input=$('publicUrl');
     input.value=url; input.select();
     $('roomStatus').className='room-status';
-    $('roomStatus').textContent='Copia el enlace de unión que quedó seleccionado arriba.';
+    $('roomStatus').textContent='Copia el enlace que quedó seleccionado arriba.';
     renderRoom();
   }
 }
@@ -4525,18 +5202,32 @@ function setRemoteStatus(msg,cls){
   el.textContent=msg;
   el.className='remote-status'+(cls?' '+cls:'');
 }
-function enterRemoteMode(code){
+function setJoinKind(kind){
+  net.remote.kind=kind==='phone'?'phone':'online';
+  const online=net.remote.kind==='online';
+  document.body.classList.toggle('online-mode',online);
+  $('joinKindOnline').classList.toggle('on',online);
+  $('joinKindPhone').classList.toggle('on',!online);
+  $('remoteTitle').textContent=online?'Juega online desde tu casa':'Tu mando del jardín';
+  $('remoteSub').textContent=online
+    ? 'Entra con el código de sala: eliges tu guerrero, votas el mapa y ves la batalla en esta pantalla mientras juegas.'
+    : 'La batalla se ve en la PC. Este teléfono es solo tu control: acuéstate, en horizontal, como gamepad.';
+  $('btnRemoteJoin').textContent=online?'Entrar online a la sala':'Entrar como mando';
+}
+function enterRemoteMode(code,kind){
   net.role='remote';
   document.body.classList.add('remote-mode');
   document.body.dataset.screen='remote';
   state.screen='remote';
   clearInterval(state.introTimer); state.introTimer=null;
   initRemoteControls();
+  setJoinKind(kind||net.remote.kind||'online');
   if(code){
     $('remoteCode').value=code.toUpperCase();
-    connectRemote(code);
+    setRemoteStatus('Código '+code.toUpperCase()+' listo. Pon tu nombre y entra: '+
+      (net.remote.kind==='online'?'verás la batalla en esta pantalla.':'este teléfono será tu mando.'));
   } else {
-    setRemoteStatus('Escribe el código de sala que muestra la PC y entra. La batalla se verá en la PC; este teléfono es tu mando.');
+    setRemoteStatus('Escribe el código de sala que muestra el host y entra. Online ves la batalla aquí; como teléfono eres solo mando.');
     $('remoteCode').focus();
   }
 }
@@ -4547,6 +5238,8 @@ function initRemoteControls(){
   $('remoteCode').addEventListener('input',e=>{
     e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   });
+  $('joinKindOnline').addEventListener('click',()=>setJoinKind('online'));
+  $('joinKindPhone').addEventListener('click',()=>setJoinKind('phone'));
   $('btnRemoteJoin').addEventListener('click',()=>{
     net.remote.name=$('remoteName').value.trim();
     connectRemote($('remoteCode').value.trim());
@@ -4615,6 +5308,36 @@ function initRemoteControls(){
     });
   window.addEventListener('blur',releaseAllRemote);
   window.addEventListener('pagehide',releaseAllRemote);
+  /* Teclado del invitado online en PC: mismas rutas validadas por el host */
+  const keyMap={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',
+    ArrowUp:'angleUp',ArrowDown:'angleDown',s:'angleDown',S:'angleDown'};
+  window.addEventListener('keydown',e=>{
+    if(net.role!=='remote'||!net.remote.connected) return;
+    const snap=net.remote.snapshot;
+    if(!snap||snap.screen!=='battle') return;
+    if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
+    if(e.repeat) return;
+    if(e.key==='w'||e.key==='W'){
+      if(snap.turnPhase==='aim'){ net.remote.heldSent.angleUp=true; remoteSend({t:'press',key:'angleUp'}); }
+      else remoteSend({t:'jump'});
+    }
+    else if(keyMap[e.key]){ net.remote.heldSent[keyMap[e.key]]=true; remoteSend({t:'press',key:keyMap[e.key]}); }
+    else if(e.key==='Enter') remoteSend({t:'advance'});
+    else if(e.key==='q'||e.key==='Q') remoteSend({t:'super'});
+    else if(e.key===' '){ net.remote.heldSent.fire=true; remoteSend({t:'press',key:'fire'}); }
+  });
+  window.addEventListener('keyup',e=>{
+    if(net.role!=='remote') return;
+    if(e.key==='w'||e.key==='W'){
+      if(net.remote.heldSent.angleUp){ net.remote.heldSent.angleUp=false; remoteSend({t:'release',key:'angleUp'}); }
+    }
+    else if(keyMap[e.key]&&net.remote.heldSent[keyMap[e.key]]){
+      net.remote.heldSent[keyMap[e.key]]=false; remoteSend({t:'release',key:keyMap[e.key]});
+    }
+    else if(e.key===' '&&net.remote.heldSent.fire){
+      net.remote.heldSent.fire=false; remoteSend({t:'release',key:'fire'});
+    }
+  });
 }
 function bindRemoteHold(el,key){
   const press=e=>{
@@ -4689,7 +5412,7 @@ function connectRemote(code){
     r.conn=conn;
     conn.on('open',()=>{
       if(r.connectSeq!==seq) return;
-      remoteSend({t:'hello',name:r.name,slot:r.slot,token:r.token});
+      remoteSend({t:'hello',name:r.name,slot:r.slot,token:r.token,kind:r.kind});
     });
     conn.on('data',msg=>{
       if(r.connectSeq!==seq) return;
@@ -4732,6 +5455,7 @@ function handleControllerMessage(msg,timeout){
   if(msg.t==='welcome'){
     if(timeout) clearTimeout(timeout);
     r.slot=msg.slot; r.connected=true; r.everConnected=true;
+    if(msg.kind) setJoinKind(msg.kind);
     document.body.classList.add('remote-connected');
     $('remoteJoinForm').classList.add('hidden');
     $('remoteMain').classList.remove('hidden');
@@ -4748,7 +5472,23 @@ function handleControllerMessage(msg,timeout){
     document.body.classList.add('remote-connected');
     $('remoteJoinForm').classList.add('hidden');
     $('remoteMain').classList.remove('hidden');
-    renderRemote(msg);
+    if(r.kind==='online') applyOnlineSnapshot(msg);
+    const key=msg.screen+'|'+msg.phase+'|'+msg.turn+'|'+msg.turnPhase+'|'+msg.playerCount;
+    const now=Date.now();
+    if(key!==r.lastRenderKey||now-r.lastRenderAt>140){
+      r.lastRenderKey=key; r.lastRenderAt=now;
+      renderRemote(msg);
+    }
+    return;
+  }
+  if(msg.t==='roomClosed'){
+    if(timeout) clearTimeout(timeout);
+    r.connected=false; r.everConnected=false; r.snapshot=null;
+    document.body.classList.remove('remote-connected','remote-battle','online-battle');
+    setRemoteStatus(msg.msg||'El host cerró la sala. La partida terminó.','err');
+    $('remoteMain').classList.add('hidden');
+    $('remoteJoinForm').classList.remove('hidden');
+    $('btnRemoteRetry').classList.add('hidden');
     return;
   }
   if(msg.t==='full'){
@@ -4776,9 +5516,71 @@ function handleControllerMessage(msg,timeout){
     return;
   }
   if(msg.t==='needHello'){
-    remoteSend({t:'hello',name:r.name,slot:r.slot,token:r.token});
+    remoteSend({t:'hello',name:r.name,slot:r.slot,token:r.token,kind:r.kind});
   }
 }
+
+/* Espejo del invitado online: reconstruye el mismo terreno del host
+   (mapa + plataformas + cráteres) y copia jugadores/proyectiles/cajas
+   para renderizar la batalla con el mismo motor gráfico. */
+function applyOnlineSnapshot(snap){
+  const b=state.battle;
+  state.playerCount=snap.playerCount; state.mode=snap.mode;
+  state.mapId=snap.mapId; state.mapMode=snap.mapMode;
+  state.mapVotes=(snap.mapVotes||[]).slice();
+  state.mapAnnouncement=snap.mapAnnouncement||'';
+  state.botDifficulty=snap.botDifficulty||state.botDifficulty;
+  snap.players.forEach((sp,i)=>{
+    const p=state.players[i]; if(!p) return;
+    ['label','name','bugId','team','ready','connected','source','hp','lifeIndex',
+     'superCharge','weapon','alive','angle','x','y','vx','vy','facing','walk',
+     'moving','grounded','hurt','invuln','shootT','deadT'].forEach(f=>{ p[f]=sp[f]; });
+  });
+  b.turn=snap.turn; b.phase=snap.phase; b.turnPhase=snap.turnPhase;
+  b.moveEnergy=snap.moveEnergy; b.selectedWeapon=snap.selectedWeapon;
+  b.active=!!snap.active&&snap.screen==='battle'; b.wind=snap.wind;
+  b.timeLeft=snap.timeLeft; b.power=snap.power; b.charging=snap.charging;
+  if(snap.banner) state.lastBanner={msg:snap.banner,at:snap.bannerAt};
+  const bs=snap.battle;
+  if(bs&&b.active){
+    if(bs.id!==b.mirrorId||!b.terrain){
+      b.mirrorId=bs.id;
+      const map=mapById(bs.mapId);
+      b.map=map; b.bg=buildBackground(map);
+      const t=buildTerrain(map,bs.platforms);
+      b.terrain=t.canvas; b.mask=t.mask; b.platforms=t.platforms||[]; b.surf=t.surf;
+      const lg=document.createElement('canvas').getContext('2d');
+      b.liquidGrad=lg.createLinearGradient(0,LIQUID_Y,0,H);
+      b.liquidGrad.addColorStop(0,map.liquid); b.liquidGrad.addColorStop(1,map.liquidDeep);
+      b.cratersApplied=0;
+    }
+    const craters=bs.craters||[];
+    if(craters.length<b.cratersApplied) b.cratersApplied=craters.length;
+    for(let i=b.cratersApplied;i<craters.length;i++)
+      destroyTerrain(craters[i][0],craters[i][1],craters[i][2],false);
+    b.cratersApplied=craters.length;
+    b.pickups=bs.pickups||[];
+    b.projectiles=(bs.projectiles||[]).map(pr=>Object.assign({},pr,{
+      owner:state.players[pr.ownerId]||null, prevX:pr.x, prevY:pr.y }));
+    b.particles=bs.particles||[]; b.texts=bs.texts||[];
+    b.flashes=bs.flashes||[]; b.rings=bs.rings||[]; b.shake=bs.shake||0;
+  }
+}
+function remotePlayerChips(snap){
+  return snap.players.slice(0,snap.playerCount).map(p=>{
+    const bug=bugById(p.bugId);
+    const kind=p.source==='bot'?'🤖 bot':p.source==='online'?'online':p.source==='phone'?'teléfono':'en PC';
+    const isTurn=snap.screen==='battle'&&snap.turn===p.id&&p.alive;
+    return '<span class="remote-player-chip'+(isTurn?' turn':'')+(p.alive?'':' dead')+'">'+
+      '<strong>'+p.label+' · '+escapeHtml(bug.name)+'</strong> · '+escapeHtml(p.name)+
+      ' · '+kind+(snap.screen==='battle'
+        ? ' · '+(p.alive?'♥'.repeat(3-p.lifeIndex)+' '+p.hp+' HP':'sin vidas')+
+          ' · súper '+p.superCharge+'%'+(p.weapon?' · 🎁 '+escapeHtml(WEAPONS[p.weapon].name):'')
+        : ' · '+(p.ready&&(p.source==='bot'||!isRemoteSource(p.source)||p.connected)?'✓ listo':'esperando'))+
+      '</span>';
+  }).join('');
+}
+
 function renderRemote(snap){
   const r=net.remote, slot=r.slot;
   if(slot<0 || !snap.players[slot]) return;
@@ -4786,6 +5588,25 @@ function renderRemote(snap){
   const bug=bugById(me.bugId);
   const inBattle=snap.screen==='battle';
   document.body.classList.toggle('remote-battle',inBattle);
+  document.body.classList.toggle('online-battle',inBattle&&r.kind==='online');
+  $('remotePlayers').innerHTML=remotePlayerChips(snap);
+  $('remotePlayers').classList.toggle('hidden',inBattle);
+  const showStage=inBattle&&r.kind==='online';
+  $('remoteStage').classList.toggle('hidden',!showStage);
+  $('remoteHud').classList.toggle('hidden',!showStage);
+  if(showStage){
+    $('remoteHud').innerHTML=remotePlayerChips(snap);
+    const stageBanner=$('remoteStageBanner');
+    const freshBanner=snap.banner&&Date.now()-snap.bannerAt<2300;
+    stageBanner.classList.toggle('hidden',!freshBanner);
+    if(freshBanner) stageBanner.textContent=snap.banner;
+    const victory=$('remoteVictory');
+    victory.classList.toggle('hidden',snap.phase!=='over');
+    if(snap.phase==='over'){
+      $('remoteWinnerTitle').textContent=snap.winnerTitle||'¡Fin de la batalla!';
+      $('remoteWinnerSubtitle').textContent=snap.winnerSubtitle||'';
+    }
+  }
   const myTurn=inBattle && snap.active && snap.phase==='aim' && snap.turn===slot && me.alive;
   if(Date.now()>(r.statusHoldUntil||0))
     setRemoteStatus('Conectado como '+me.label+(snap.teams?' del '+(me.team==='AZUL'?'Equipo Azul':'Equipo Rojo'):'')+' · sala '+r.code,'ok');
@@ -4813,7 +5634,7 @@ function renderRemote(snap){
     '<span>'+(snap.teams?'Equipos 2v2':snap.playerCount+' jugadores')+'</span>'+
     (inBattle?'<span>Viento <strong>'+(snap.wind===0?'calma':(snap.wind>0?'▶ +'+snap.wind:'◀ '+snap.wind))+'</strong></span>'+
       '<span>Tiempo <strong>'+snap.timeLeft+'s</strong></span>':'')+
-    '<span>Listos <strong>'+snap.players.slice(0,snap.playerCount).filter(p=>p.ready&&(p.source!=='phone'||p.connected)).length+'/'+snap.playerCount+'</strong></span>';
+    '<span>Listos <strong>'+snap.players.slice(0,snap.playerCount).filter(p=>p.ready&&(p.source==='bot'||!isRemoteSource(p.source)||p.connected)).length+'/'+snap.playerCount+'</strong></span>';
 
   $('remoteLobby').classList.toggle('hidden',inBattle);
   $('remoteBattle').classList.toggle('hidden',!inBattle);
@@ -4872,7 +5693,7 @@ function renderRemote(snap){
     banner.textContent=(snap.winnerTitle||'¡Fin de la batalla!')+' '+(snap.winnerSubtitle||'');
   } else if(!me.alive){
     banner.className='remote-turn dead';
-    banner.textContent='Estás fuera · turno de '+(turnP?turnP.label:'—')+'. Mira la PC.';
+    banner.textContent='Estás fuera · turno de '+(turnP?turnP.label:'—')+'. '+(r.kind==='online'?'Mira la batalla aquí.':'Mira la PC.');
   } else if(myTurn){
     banner.className='remote-turn mine';
     banner.textContent=phase==='move'?'¡TU TURNO! 1 · Muévete (energía contada)'
@@ -4948,6 +5769,7 @@ function renderRemote(snap){
 function netInit(){
   const params=new URLSearchParams(location.search);
   const join=(params.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  const online=(params.get('online')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   if(location.hostname.endsWith('.github.io')){
     const field=$('publicUrl');
     if(field) field.value=location.origin+location.pathname;
@@ -4966,13 +5788,21 @@ function netInit(){
       }
     });
   },200);
-  if(join) enterRemoteMode(join);
-  else if(params.has('join')) enterRemoteMode('');
+  if(online) enterRemoteMode(online,'online');
+  else if(join) enterRemoteMode(join,'phone');
+  else if(params.has('online')) enterRemoteMode('','online');
+  else if(params.has('join')) enterRemoteMode('','phone');
 }
 window.__gameNet=net;
 window.__gameAudio=audio;
 window.__gameState=state;
 window.__joinUrl=joinUrl;
+window.__game={state:state,net:net,startBattle:startBattle,setSlotSource:setSlotSource,
+  playSoloVsBots:playSoloVsBots,setBotDifficulty:setBotDifficulty,snapshot:snapshot,
+  handleRemoteMessage:handleRemoteMessage,applyOnlineSnapshot:applyOnlineSnapshot,
+  botBestShot:botBestShot,fire:fire,advanceTurnPhase:advanceTurnPhase,
+  setPlayerCount:setPlayerCount,setMode:setMode,stepBattle:stepBattle,
+  botPickTarget:botPickTarget,explode:explode,BUGS:BUGS,MAPS:MAPS};
 
 initControls();
 switchScreen('intro');
