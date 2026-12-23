@@ -4632,16 +4632,17 @@ function initControls(){
   $('btnGoLobby').addEventListener('click',()=>switchScreen('lobby'));
   $('btnRoom').addEventListener('click',()=>{
     if(state.screen==='battle'){
-      showBanner(net.roomCode?('Sala '+net.roomCode+' · online y teléfonos conectados'):'La sala se crea desde el lobby');
+      showBanner(net.roomOpen?('Sala '+net.roomCode+' · online y teléfonos conectados'):'La sala se crea desde el lobby');
       return;
     }
     switchScreen('lobby');
-    if(!net.roomOpen && !net.peer) createRoom();
+    if(net.roomState==='idle') createRoom();
     $('roomPanel').scrollIntoView({behavior:'smooth',block:'start'});
   });
   $('btnJoinMode').addEventListener('click',()=>enterRemoteMode('','online'));
   $('btnCreateRoom').addEventListener('click',()=>{
-    if(net.roomOpen || net.peer) closeRoom();
+    if(net.roomState==='error'){ closeRoom(); createRoom(); }
+    else if(net.roomState==='creating'||net.roomState==='open') closeRoom();
     else createRoom();
   });
   $('publicUrl').addEventListener('input',()=>renderRoom());
@@ -4782,17 +4783,158 @@ function loop(now){
 }
 /* ============================================================
    SALA QR — PC pantalla (host autoritativo) + teléfonos control
-   Transporte: WebRTC (PeerJS). El QR se genera en la propia
-   página; ningún enlace pasa por APIs de terceros. Sin cuentas:
-   solo viajan inputs y estado del juego entre host y teléfonos.
+   Transporte principal: WebRTC (PeerJS). Modo compatible
+   automático: MQTT sobre WebSocket seguro (sin WebRTC) con el
+   mismo código de sala, para navegadores/entornos donde el
+   DataChannel no está disponible (error browser-incompatible)
+   o la conexión directa no abre. El host escucha por ambas
+   rutas y el invitado prueba directa → compatible sin hacer
+   nada distinto. Mismo protocolo de mensajes y misma
+   validación de turno/fase/súper en el host. Sin cuentas:
+   solo viajan inputs y estado del juego entre host e invitados.
+   El QR se genera en la propia página.
    ============================================================ */
 const net={
   role:'host', peer:null, roomCode:'', roomOpen:false, roomError:'', conns:{}, connKind:{},
+  roomState:'idle', /* idle | creating | open | error */
+  peerState:'idle', /* idle | connecting | open | failed */
+  mqttState:'idle', /* idle | connecting | open | failed */
+  mqttClients:[], mqttGuests:{}, mqttSeq:0, roomGen:0, peerTimer:null,
   remote:{ peer:null, conn:null, code:'', slot:-1, token:'', name:'', kind:'online',
     connected:false, everConnected:false, snapshot:null, prevTurnKey:'',
     bugSig:'', chipBug:'', pingTimer:null, connectSeq:0, heldSent:{},
-    lastRenderAt:0, lastRenderKey:'' }
+    lastRenderAt:0, lastRenderKey:'',
+    transport:'', guestId:'', mqttClient:null, mqttSeq:0, lastHostSeq:0,
+    deadlineTimer:null, reconnecting:false, suppressReconnect:false, lastHostMsgAt:0 }
 };
+/* ICE razonable: STUN + TURN público para NATs difíciles. */
+const PEER_OPTIONS={debug:0,config:{iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:global.stun.twilio.com:3478'},
+  {urls:'turn:0.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443',
+         'turn:openrelay.metered.ca:443?transport=tcp'],
+   username:'openrelayproject',credential:'openrelayproject'}
+]}};
+/* Brokers MQTT públicos (WSS). El host se conecta a ambos para
+   que el invitado se encuentre con él en el que le funcione. */
+const MQTT_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'];
+function mqttTopic(code,dir,id){
+  return 'los7guerreros/v1/'+String(code||'').toLowerCase()+'/'+dir+(id?'/'+id:'');
+}
+function mqttRandId(prefix){
+  return prefix+'-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+}
+/* Cliente MQTT 3.1.1 mínimo sobre WebSocket, escrito en la
+   propia página: sin depender de otra librería CDN que también
+   podría fallar justo cuando se necesita el respaldo.
+   QoS 1 para mensajes de control (con PUBACK), QoS 0 para
+   snapshots/pings. Soporta Last Will para detectar salidas. */
+function mqttMiniConnect(url,opts){
+  const enc=new TextEncoder(), dec=new TextDecoder();
+  const client={url:url,ready:false,closed:false,ws:null,_pid:0,_buf:new Uint8Array(0),
+    _queue:[],_pingTimer:null,_lastRx:Date.now()};
+  function encLen(n){ const o=[]; do{ let b=n%128; n=Math.floor(n/128); if(n>0)b|=0x80; o.push(b); }while(n>0); return o; }
+  function encStr(s){ const b=enc.encode(s); return [b.length>>8,b.length&255,...b]; }
+  function sendRaw(type,body){
+    if(!client.ws||client.ws.readyState!==1) return false;
+    try{ client.ws.send(new Uint8Array([type,...encLen(body.length),...body])); return true; }
+    catch(e){ return false; }
+  }
+  client.publish=function(topic,text,qos){
+    if(client.closed) return false;
+    if(!client.ready){ if(client._queue.length<40) client._queue.push([topic,text,qos]); return true; }
+    const pid=qos?((++client._pid)%65535)+1:0;
+    const body=[...encStr(topic)];
+    if(qos) body.push(pid>>8,pid&255);
+    const payload=enc.encode(text);
+    const head=[(qos?0x32:0x30),...encLen(body.length+payload.length),...body];
+    const pkt=new Uint8Array(head.length+payload.length);
+    pkt.set(head); pkt.set(payload,head.length);
+    try{ client.ws.send(pkt); return true; }catch(e){ return false; }
+  };
+  client.close=function(graceful){
+    if(client.closed) return;
+    client.closed=true; client.ready=false;
+    if(client._pingTimer){ clearInterval(client._pingTimer); client._pingTimer=null; }
+    if(graceful) sendRaw(0xE0,[]); /* DISCONNECT: no dispara el Last Will */
+    try{ if(client.ws) client.ws.close(); }catch(e){}
+  };
+  let ws;
+  try{ ws=new WebSocket(url,'mqtt'); }
+  catch(e){ setTimeout(()=>{ if(opts.onClose) opts.onClose('ws-error'); },0); return client; }
+  client.ws=ws; ws.binaryType='arraybuffer';
+  ws.onopen=()=>{
+    let flags=0x02; /* clean session */
+    const will=opts.will;
+    if(will) flags|=0x04|0x08; /* will + will QoS 1 */
+    const body=[...encStr('MQTT'),4,flags,0,25,...encStr(opts.clientId)];
+    if(will) body.push(...encStr(will.topic),...encStr(will.payload));
+    sendRaw(0x10,body);
+  };
+  ws.onerror=()=>{ /* onclose llega después y avisa una sola vez */ };
+  ws.onclose=()=>{
+    const wasClosed=client.closed;
+    client.closed=true; client.ready=false;
+    if(client._pingTimer){ clearInterval(client._pingTimer); client._pingTimer=null; }
+    if(!wasClosed && opts.onClose) opts.onClose('closed');
+  };
+  ws.onmessage=ev=>{
+    client._lastRx=Date.now();
+    const data=new Uint8Array(ev.data);
+    const merged=new Uint8Array(client._buf.length+data.length);
+    merged.set(client._buf); merged.set(data,client._buf.length);
+    client._buf=merged;
+    for(;;){
+      const buf=client._buf;
+      if(buf.length<2) return;
+      let len=0,mult=1,i=1,complete=false;
+      while(i<buf.length&&i<=5){
+        const b=buf[i++]; len+=(b&127)*mult; mult*=128;
+        if(!(b&128)){ complete=true; break; }
+      }
+      if(!complete||buf.length<i+len) return;
+      const header=buf[0], type=header>>4, body=buf.slice(i,i+len);
+      client._buf=buf.slice(i+len);
+      if(type===2){ /* CONNACK */
+        if(body[1]!==0){ client.close(false); if(opts.onClose) opts.onClose('connack-'+body[1]); return; }
+        const subs=opts.subscriptions||[];
+        if(subs.length){
+          const pid=((++client._pid)%65535)+1;
+          const sb=[pid>>8,pid&255];
+          subs.forEach(t=>{ sb.push(...encStr(t),1); });
+          sendRaw(0x82,sb);
+        } else markReady();
+      } else if(type===9){ /* SUBACK */
+        markReady();
+      } else if(type===3){ /* PUBLISH */
+        const qos=(header>>1)&3;
+        const tlen=(body[0]<<8)|body[1];
+        const topic=dec.decode(body.slice(2,2+tlen));
+        let off=2+tlen;
+        if(qos>0){
+          const pid=(body[off]<<8)|body[off+1]; off+=2;
+          if(qos===1) sendRaw(0x40,[pid>>8,pid&255]); /* PUBACK */
+        }
+        if(opts.onMessage) opts.onMessage(topic,dec.decode(body.slice(off)));
+      }
+      /* PUBACK (4) y PINGRESP (13): nada que hacer */
+    }
+  };
+  function markReady(){
+    if(client.ready||client.closed) return;
+    client.ready=true;
+    client._pingTimer=setInterval(()=>{
+      if(Date.now()-client._lastRx>55000){ client.close(false); if(opts.onClose) opts.onClose('silent'); return; }
+      sendRaw(0xC0,[]); /* PINGREQ */
+    },20000);
+    const queued=client._queue; client._queue=[];
+    queued.forEach(q=>client.publish(q[0],q[1],q[2]));
+    if(opts.onReady) opts.onReady();
+  }
+  return client;
+}
 const ROOM_ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function genRoomCode(){
   let code='';
@@ -4807,6 +4949,9 @@ function sanitizeName(name,slot){
 /* Invitación online (?online=CODIGO, vista completa) y enlace QR
    (?join=CODIGO, teléfono solo mando) comparten sala y código. */
 function joinUrl(kind){
+  /* Sin invitación de una sala que aún no abre (o ya murió):
+     QR, código y enlaces solo existen con la sala abierta. */
+  if(!net.roomOpen) return '';
   const base=($('publicUrl').value||'').trim();
   if(!base || !net.roomCode) return '';
   try{
@@ -4852,15 +4997,19 @@ function renderRoom(){
   const grid=$('roomGrid'), btn=$('btnCreateRoom');
   if(!grid||!btn) return;
   if(net.role!=='host') return;
-  const hasRoom=!!(net.peer||net.roomCode);
+  const hasRoom=net.roomState!=='idle';
   grid.classList.toggle('hidden',!hasRoom);
-  btn.textContent=hasRoom?'Cerrar sala':'Crear sala online';
-  btn.classList.toggle('gold',!hasRoom);
+  btn.textContent=net.roomState==='error'?'Reintentar sala'
+    : net.roomState==='creating'?'Cancelar sala'
+    : hasRoom?'Cerrar sala':'Crear sala online';
+  btn.classList.toggle('gold',!hasRoom||net.roomState==='error');
   if(!hasRoom) return;
-  $('roomCode').textContent=net.roomCode||'------';
+  /* El código solo se muestra cuando la sala está abierta de
+     verdad; mientras crea (o si falló) no hay nada que compartir. */
+  $('roomCode').textContent=net.roomOpen?net.roomCode:'------';
   const status=$('roomStatus');
   const url=joinUrl('phone'), onlineLink=joinUrl('online');
-  if(net.roomError){
+  if(net.roomState==='error'){
     status.className='room-status err'; status.textContent=net.roomError;
   } else if(net.roomOpen){
     const waiting=activePlayers().filter(p=>isRemoteSource(p.source)&&!p.connected).length;
@@ -4868,12 +5017,36 @@ function renderRoom(){
     status.textContent=waiting
       ? 'Sala abierta. Faltan '+waiting+' invitado(s): comparte la invitación online o el QR.'
       : 'Sala abierta y todos conectados. ¡A luchar cuando estén listos!';
+    if(net.peerState!=='open'&&net.mqttState==='open')
+      status.textContent+=' Modo compatible activo: funciona aunque un navegador no pueda usar la conexión directa.';
+    else if(net.peerState!=='open'&&net.mqttState!=='open')
+      status.textContent+=' Reconectando el servicio de salas: los ya conectados siguen jugando.';
+    else if(net.mqttState==='connecting')
+      status.textContent+=' Activando también el modo compatible…';
+    else if(net.mqttState==='failed')
+      status.textContent+=' El modo compatible no respondió: quien no pueda usar la conexión directa quizá no entre.';
     if(!url) status.textContent+=' Pega abajo el enlace público del juego para generar la invitación y el QR.';
   } else {
-    status.className='room-status'; status.textContent='Creando sala… conectando con el servicio de salas.';
+    status.className='room-status';
+    status.textContent=net.peerState==='failed'
+      ? 'Creando sala… la conexión directa no funcionó en este navegador, probando el modo compatible.'
+      : 'Creando sala… conectando con el servicio de salas.';
   }
-  drawQr(url);
-  $('joinLinkText').textContent=onlineLink
+  if(net.roomOpen){
+    drawQr(url);
+  } else {
+    $('qrCanvas').classList.add('hidden');
+    const empty=$('qrEmpty');
+    empty.classList.remove('hidden');
+    empty.textContent=net.roomState==='error'
+      ? 'La sala no abrió, así que no hay QR que escanear. Reintenta la sala.'
+      : 'Creando sala… el QR aparece en cuanto la sala esté abierta.';
+  }
+  $('joinLinkText').textContent=!net.roomOpen
+    ? (net.roomState==='error'
+        ? 'Sin invitación: la sala no está abierta.'
+        : 'La invitación y el código aparecen cuando la sala esté abierta.')
+    : onlineLink
     ? 'Invitación online (vista completa): '+onlineLink
     : 'Sin enlace público todavía: pégalo para generar la invitación y el QR. El código ya sirve si abren el juego y pulsan «Unirme a una sala».';
   $('btnCopyJoin').disabled=!onlineLink;
@@ -4908,51 +5081,244 @@ function createRoom(retries){
       p.source='online'; p.ready=false; p.connected=false;
     });
   }
-  if(typeof Peer==='undefined'){
-    net.roomCode=genRoomCode(); net.roomOpen=false;
-    net.roomError='No se pudo cargar la conexión de salas (PeerJS). Revisa el internet de esta PC y vuelve a intentarlo; mientras tanto pueden jugar en esta pantalla o contra bots.';
-    renderLobby(); updateLocalBar();
-    return;
-  }
-  net.roomError=''; net.roomOpen=false;
+  const gen=++net.roomGen;
+  net.roomError=''; net.roomOpen=false; net.roomState='creating';
+  net.peerState='connecting'; net.mqttState='connecting';
   net.roomCode=genRoomCode();
-  let peer;
-  try{ peer=new Peer(peerIdFor(net.roomCode),{debug:0}); }
-  catch(e){
-    net.roomError='No se pudo crear la sala en este navegador. Prueba en Chrome o Edge en la PC.';
-    renderLobby(); updateLocalBar(); return;
-  }
-  net.peer=peer;
-  peer.on('open',()=>{
-    if(net.peer!==peer) return;
-    net.roomOpen=true; net.roomError='';
-    renderLobby(); updateLocalBar(); broadcastState();
-  });
-  peer.on('connection',conn=>setupHostConn(conn));
-  peer.on('disconnected',()=>{ try{ peer.reconnect(); }catch(e){} });
-  peer.on('error',err=>{
-    if(net.peer!==peer) return;
-    const type=err&&err.type;
-    if(type==='unavailable-id' && retries<5){
-      try{ peer.destroy(); }catch(e){}
-      net.peer=null; createRoom(retries+1); return;
-    }
-    net.roomOpen=false;
-    net.roomError=(type==='network'||type==='server-error'||type==='socket-error'||type==='socket-closed')
-      ? 'Se perdió la conexión con el servicio de salas. Revisa el internet de la PC y crea la sala de nuevo.'
-      : 'Hubo un problema creando la sala ('+(type||'error')+'). Cierra la sala y vuelve a intentarlo.';
-    renderLobby(); updateLocalBar();
-  });
+  net.mqttGuests={};
+  /* Ruta principal directa y modo compatible en paralelo: la sala
+     abre en cuanto una de las dos esté lista, y la otra sigue
+     escuchando para invitados que solo puedan usar esa. */
+  startHostPeer(gen,retries);
+  startHostMqtt(gen);
   renderLobby(); updateLocalBar();
 }
+function updateRoomTransport(){
+  if(net.roomState==='idle'||net.roomState==='error') return;
+  if(net.peerState==='open'||net.mqttState==='open'){
+    const wasOpen=net.roomOpen;
+    net.roomState='open'; net.roomOpen=true; net.roomError='';
+    if(state.screen==='lobby') renderLobby(); else renderRoom();
+    updateLocalBar();
+    if(!wasOpen) broadcastState();
+  } else if(net.peerState==='failed'&&net.mqttState==='failed'){
+    net.roomState='error'; net.roomOpen=false;
+    net.roomError='No se pudo crear la sala, ni siquiera en modo compatible. '+
+      'Prueba en Chrome o Edge actualizado y desactiva VPN o bloqueadores que corten '+
+      'WebRTC/WebSocket, luego pulsa «Reintentar sala». Mientras tanto pueden jugar '+
+      'en esta pantalla o contra bots.';
+    teardownRoomTransports(false);
+    if(state.screen==='lobby') renderLobby(); else renderRoom();
+    updateLocalBar();
+  } else {
+    net.roomState='creating'; net.roomOpen=false;
+    if(state.screen==='lobby') renderLobby(); else renderRoom();
+    updateLocalBar();
+  }
+}
+function teardownRoomTransports(delayMqttClose){
+  if(net.peerTimer){ clearTimeout(net.peerTimer); net.peerTimer=null; }
+  if(net.peer){ try{ net.peer.destroy(); }catch(e){} net.peer=null; }
+  const clients=net.mqttClients;
+  net.mqttClients=[];
+  clients.forEach(entry=>{
+    entry.attemptSeq++;
+    if(entry.timer) clearTimeout(entry.timer);
+    if(entry.reconnectTimer) clearTimeout(entry.reconnectTimer);
+    entry.ready=false;
+    const client=entry.client; entry.client=null;
+    if(!client) return;
+    /* Pequeña espera para que el aviso de cierre sí salga por MQTT. */
+    if(delayMqttClose) setTimeout(()=>client.close(true),300);
+    else client.close(true);
+  });
+}
+function startHostPeer(gen,retries){
+  if(typeof Peer==='undefined'){
+    net.peerState='failed'; /* sin librería directa: manda el modo compatible */
+    updateRoomTransport();
+    return;
+  }
+  let peer;
+  try{ peer=new Peer(peerIdFor(net.roomCode),PEER_OPTIONS); }
+  catch(e){ net.peerState='failed'; updateRoomTransport(); return; }
+  net.peer=peer;
+  net.peerTimer=setTimeout(()=>{
+    if(gen!==net.roomGen||net.peer!==peer||net.peerState==='open') return;
+    /* La ruta directa no abrió a tiempo: se apaga y queda el
+       modo compatible (o el error claro si también falló). */
+    net.peerState='failed';
+    try{ peer.destroy(); }catch(e){}
+    if(net.peer===peer) net.peer=null;
+    updateRoomTransport();
+  },7000);
+  peer.on('open',()=>{
+    if(gen!==net.roomGen||net.peer!==peer) return;
+    if(net.peerTimer){ clearTimeout(net.peerTimer); net.peerTimer=null; }
+    net.peerState='open';
+    updateRoomTransport();
+  });
+  peer.on('connection',conn=>{ conn.transport='peer'; setupHostConn(conn); });
+  peer.on('disconnected',()=>{
+    if(gen!==net.roomGen||net.peer!==peer) return;
+    if(net.peerState==='open') net.peerState='connecting';
+    try{ peer.reconnect(); }catch(e){}
+    if(net.peerTimer) clearTimeout(net.peerTimer);
+    net.peerTimer=setTimeout(()=>{
+      if(gen!==net.roomGen||net.peer!==peer||net.peerState==='open') return;
+      net.peerState='failed';
+      try{ peer.destroy(); }catch(e){}
+      if(net.peer===peer) net.peer=null;
+      updateRoomTransport();
+    },7000);
+    if(net.roomOpen) renderRoom();
+  });
+  peer.on('error',err=>{
+    if(gen!==net.roomGen||net.peer!==peer) return;
+    const type=err&&err.type;
+    if(type==='unavailable-id'){
+      const anyGuest=Object.keys(net.conns).length>0;
+      if(!anyGuest&&retries<5){
+        /* Código ocupado en la ruta directa y aún sin invitados:
+           código nuevo y ambas rutas desde cero. */
+        teardownRoomTransports(false);
+        createRoom(retries+1);
+        return;
+      }
+      net.peerState='failed';
+      try{ peer.destroy(); }catch(e){}
+      if(net.peer===peer) net.peer=null;
+      updateRoomTransport();
+      return;
+    }
+    if(net.peerState!=='open'){
+      /* browser-incompatible, network, server-error…: la directa
+         no va en este navegador/entorno; el modo compatible sigue. */
+      net.peerState='failed';
+      if(net.peerTimer){ clearTimeout(net.peerTimer); net.peerTimer=null; }
+      try{ peer.destroy(); }catch(e){}
+      if(net.peer===peer) net.peer=null;
+      updateRoomTransport();
+    }
+    /* Con la sala ya abierta, un error de señalización no tumba
+       a los conectados: 'disconnected' intenta reconectar. */
+  });
+}
+function startHostMqtt(gen){
+  net.mqttClients=MQTT_BROKERS.map(broker=>({
+    broker:broker,client:null,ready:false,everReady:false,failed:false,
+    attempts:0,attemptSeq:0,timer:null,reconnectTimer:null
+  }));
+  net.mqttClients.forEach(entry=>connectHostMqttEntry(entry,gen));
+}
+function connectHostMqttEntry(entry,gen){
+  if(gen!==net.roomGen) return;
+  if(net.roomState!=='creating'&&net.roomState!=='open') return;
+  entry.attempts++;
+  const attempt=++entry.attemptSeq;
+  const code=net.roomCode;
+  const client=mqttMiniConnect(entry.broker,{
+    clientId:mqttRandId('los7-host'),
+    subscriptions:[mqttTopic(code,'to-host','+')],
+    will:{topic:mqttTopic(code,'host-gone'),payload:'1'},
+    onReady:()=>{
+      if(gen!==net.roomGen||attempt!==entry.attemptSeq) return;
+      if(entry.timer){ clearTimeout(entry.timer); entry.timer=null; }
+      entry.ready=true; entry.everReady=true; entry.failed=false;
+      net.mqttState='open';
+      updateRoomTransport();
+    },
+    onMessage:(topic,text)=>{
+      if(gen!==net.roomGen||attempt!==entry.attemptSeq) return;
+      hostMqttMessage(entry,topic,text);
+    },
+    onClose:()=>hostMqttEntryFailed(entry,gen,attempt)
+  });
+  entry.client=client;
+  entry.timer=setTimeout(()=>{
+    if(gen!==net.roomGen||attempt!==entry.attemptSeq||entry.ready) return;
+    entry.attemptSeq++; /* invalida callbacks tardíos de este intento */
+    try{ client.close(false); }catch(e){}
+    hostMqttEntryFailed(entry,gen,entry.attemptSeq,true);
+  },8000);
+}
+function hostMqttEntryFailed(entry,gen,attempt,finalInitial){
+  if(gen!==net.roomGen) return;
+  if(attempt!==undefined&&attempt!==entry.attemptSeq) return;
+  if(entry.timer){ clearTimeout(entry.timer); entry.timer=null; }
+  entry.ready=false; entry.client=null;
+  if(net.roomState!=='creating'&&net.roomState!=='open') return;
+  if(!net.mqttClients.some(e=>e.ready)&&net.mqttState==='open'){
+    net.mqttState='connecting'; /* reconectando el modo compatible */
+    if(net.roomOpen) renderRoom();
+  }
+  if(!entry.everReady&&(finalInitial||entry.attempts>=2)){
+    entry.failed=true;
+    if(net.mqttClients.every(e=>e.failed)){
+      net.mqttState='failed';
+      updateRoomTransport();
+    }
+    return;
+  }
+  const delay=entry.everReady||net.roomOpen?4000:1200;
+  entry.reconnectTimer=setTimeout(()=>connectHostMqttEntry(entry,gen),delay);
+}
+function makeMqttHostConn(entry,guestId){
+  const conn={
+    peer:'mqtt:'+guestId,guestId:guestId,transport:'mqtt',open:true,
+    clientEntry:entry,lastSeq:0,lastFullAt:0,
+    send:function(msg){
+      if(!conn.open) return;
+      const e=conn.clientEntry;
+      if(!e||!e.ready||!e.client) return;
+      e.client.publish(
+        mqttTopic(net.roomCode,'to-guest',guestId),
+        JSON.stringify({f:'host',s:++net.mqttSeq,m:msg}),
+        msg&&msg.t==='state'?0:1);
+    },
+    close:function(){ conn.open=false; }
+  };
+  return conn;
+}
+function hostMqttMessage(entry,topic,text){
+  const parts=String(topic||'').split('/');
+  const guestId=parts[parts.length-1]||'';
+  if(!/^[a-z0-9-]{4,40}$/.test(guestId)) return;
+  let env;
+  try{ env=JSON.parse(text); }catch(e){ return; }
+  if(!env||env.f!==guestId||!env.m||typeof env.m.t!=='string') return;
+  let conn=net.mqttGuests[guestId];
+  if(!conn){
+    conn=makeMqttHostConn(entry,guestId);
+    net.mqttGuests[guestId]=conn;
+  }
+  conn.clientEntry=entry; /* responde por el broker por el que llegó */
+  conn.open=true;
+  /* Anti-duplicados QoS 1, pero el ping (QoS 0) puede adelantarse
+     a un input y no debe hacer que ese input se descarte. */
+  if(env.s>0&&env.m.t!=='ping'){
+    if(env.s<=conn.lastSeq) return;
+    conn.lastSeq=env.s;
+  }
+  if(env.m.t==='bye'){
+    detachConn(conn);
+    conn.open=false;
+    delete net.mqttGuests[guestId];
+    return;
+  }
+  /* Mismo protocolo y misma validación que la ruta directa. */
+  handleRemoteMessage(conn,env.m);
+}
 function closeRoom(){
+  net.roomGen++; /* invalida callbacks de transporte en curso */
   Object.values(net.conns).forEach(conn=>{
     try{ conn.send({t:'roomClosed',msg:'El host cerró la sala. La partida terminó: pide una invitación nueva para volver a jugar.'}); }catch(e){}
     try{ conn.close(); }catch(e){}
   });
-  net.conns={}; net.connKind={};
-  if(net.peer){ try{ net.peer.destroy(); }catch(e){} net.peer=null; }
+  net.conns={}; net.connKind={}; net.mqttGuests={};
+  teardownRoomTransports(true);
   net.roomCode=''; net.roomOpen=false; net.roomError='';
+  net.roomState='idle'; net.peerState='idle'; net.mqttState='idle';
   state.players.forEach(p=>{
     if(isRemoteSource(p.source)){ p.source='local'; p.ready=true; }
     if(p.source==='bot') ensureBotSetup(p,false);
@@ -4971,6 +5337,8 @@ function slotOfConn(conn){
   return -1;
 }
 function detachConn(conn){
+  if(conn&&conn.transport==='mqtt'&&net.mqttGuests[conn.guestId]===conn)
+    delete net.mqttGuests[conn.guestId];
   const slot=slotOfConn(conn);
   if(slot<0) return;
   delete net.conns[slot];
@@ -4989,6 +5357,26 @@ function assignSlot(conn,msg){
   const token=String(msg.token||'').slice(0,40);
   const kind=msg.kind==='phone'?'phone':'online';
   let slot=-1;
+  /* Mismo invitado otra vez (reintento de hello o cambio de ruta
+     directa↔compatible): conserva su slot, se reemplaza la
+     conexión y se le reenvía la bienvenida. Nunca ocupa dos. */
+  if(token){
+    const again=state.players.findIndex(p=>p.token===token && isRemoteSource(p.source));
+    if(again>=0&&again<state.playerCount){
+      const p=state.players[again];
+      if(net.conns[again]&&net.conns[again]!==conn){ try{ net.conns[again].close(); }catch(e){} }
+      net.conns[again]=conn;
+      net.connKind[again]=kind;
+      p.source=kind; p.connected=true; p.connId=conn.peer;
+      if(msg.name) p.name=sanitizeName(msg.name,again);
+      p.lastSeen=Date.now();
+      sendTo(conn,{t:'welcome',slot:again,code:net.roomCode,kind:kind});
+      sendTo(conn,snapshot(kind==='online'));
+      if(state.screen==='lobby') renderLobby(); else renderRoom();
+      updateLocalBar(); renderHud(); broadcastState();
+      return;
+    }
+  }
   /* Reconexión: primero por token (mismo invitado), luego su slot
      anterior, luego un slot libre de su tipo, luego cualquier remoto. */
   if(token) slot=state.players.findIndex(p=>p.token===token && isRemoteSource(p.source) && !p.connected);
@@ -5025,6 +5413,7 @@ function remoteTurnPlayer(slot,needPhase){
 }
 function handleRemoteMessage(conn,msg){
   if(!msg || typeof msg.t!=='string') return;
+  if(msg.t==='bye'){ detachConn(conn); return; }
   if(msg.t==='hello'){ assignSlot(conn,msg); return; }
   const slot=slotOfConn(conn);
   if(slot<0){ sendTo(conn,{t:'needHello'}); return; }
@@ -5163,10 +5552,17 @@ function broadcastState(){
   const slots=Object.keys(net.conns);
   if(!slots.length) return;
   let light=null, full=null;
+  const now=Date.now();
   slots.forEach(slot=>{
+    const conn=net.conns[slot];
     if(net.connKind[slot]==='online'){
       if(!full) full=snapshot(true);
-      sendTo(net.conns[slot],full);
+      /* Por el broker compatible el snapshot completo de batalla
+         va a ~12 fps (la ruta directa sigue a ~30): suficiente
+         para verla sincronizada sin saturar el broker público. */
+      if(conn.transport==='mqtt'&&full.battle&&now-(conn.lastFullAt||0)<80) return;
+      conn.lastFullAt=now;
+      sendTo(conn,full);
     } else {
       if(!light) light=snapshot(false);
       sendTo(net.conns[slot],light);
@@ -5307,7 +5703,10 @@ function initRemoteControls(){
       $('rLever').setAttribute('aria-valuenow',Math.round(elev));
     });
   window.addEventListener('blur',releaseAllRemote);
-  window.addEventListener('pagehide',releaseAllRemote);
+  window.addEventListener('pagehide',()=>{
+    releaseAllRemote();
+    if(net.remote.transport==='mqtt') remoteSend({t:'bye'});
+  });
   /* Teclado del invitado online en PC: mismas rutas validadas por el host */
   const keyMap={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',
     ArrowUp:'angleUp',ArrowDown:'angleDown',s:'angleDown',S:'angleDown'};
@@ -5370,45 +5769,65 @@ function remoteSend(msg){
   const conn=net.remote.conn;
   try{ if(conn&&conn.open) conn.send(msg); }catch(e){}
 }
+function cleanupRemoteTransports(){
+  const r=net.remote;
+  if(r.deadlineTimer){ clearTimeout(r.deadlineTimer); r.deadlineTimer=null; }
+  if(r.helloTimer){ clearTimeout(r.helloTimer); r.helloTimer=null; }
+  if(r.conn){ try{ r.conn.close(); }catch(e){} r.conn=null; }
+  if(r.mqttClient){ try{ r.mqttClient.close(true); }catch(e){} r.mqttClient=null; }
+  if(r.peer){ try{ r.peer.destroy(); }catch(e){} r.peer=null; }
+}
 function connectRemote(code){
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   if(code.length!==6){
     setRemoteStatus('El código de sala tiene 6 caracteres. Revísalo en la pantalla de la PC.','err');
     return;
   }
-  if(typeof Peer==='undefined'){
-    setRemoteStatus('No se pudo cargar la conexión (PeerJS). Revisa el internet del teléfono y recarga la página.','err');
-    $('btnRemoteRetry').classList.remove('hidden');
-    return;
-  }
   const r=net.remote;
   r.code=code;
   if(!r.token) r.token='t'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  if(!r.guestId) r.guestId=mqttRandId('g');
   if(r.pingTimer){ clearInterval(r.pingTimer); r.pingTimer=null; }
-  if(r.conn){ try{ r.conn.close(); }catch(e){} r.conn=null; }
-  if(r.peer){ try{ r.peer.destroy(); }catch(e){} r.peer=null; }
-  r.connected=false;
-  const seq=++r.connectSeq;
+  const seq=++r.connectSeq; /* invalida handlers de la conexión anterior */
+  r.suppressReconnect=true;
+  cleanupRemoteTransports();
+  r.connected=false; r.reconnecting=false; r.suppressReconnect=false;
+  r.reconnectAttempts=0; r.lastHostSeq=0; r.transport='';
   setRemoteStatus('Conectando con la sala '+code+'…');
   $('btnRemoteRetry').classList.add('hidden');
+  /* Primero la ruta directa; si este navegador no puede con
+     WebRTC (o la sala solo vive en modo compatible), entra solo
+     por el respaldo con el mismo código. */
+  if(typeof Peer==='undefined') tryMqttRemote(seq,0,{});
+  else tryPeerRemote(seq);
+}
+function fallbackToMqtt(seq){
+  const r=net.remote;
+  if(r.connectSeq!==seq||r.suppressReconnect) return;
+  if(r.transport==='mqtt') return;
+  r.transport='mqtt';
+  cleanupRemoteTransports();
+  r.connected=false;
+  setRemoteStatus('La conexión directa no funcionó en este navegador; entrando por modo compatible…');
+  tryMqttRemote(seq,0,{});
+}
+function tryPeerRemote(seq){
+  const r=net.remote;
+  r.transport='peer';
   let peer;
-  try{ peer=new Peer({debug:0}); }
-  catch(e){
-    setRemoteStatus('Este navegador no pudo iniciar la conexión. Prueba en Chrome o Safari actualizado.','err');
-    $('btnRemoteRetry').classList.remove('hidden');
-    return;
-  }
+  try{ peer=new Peer(PEER_OPTIONS); }
+  catch(e){ fallbackToMqtt(seq); return; }
   r.peer=peer;
-  const timeout=setTimeout(()=>{
-    if(r.connectSeq===seq && !r.connected){
-      setRemoteStatus('La sala '+code+' no responde. Revisa que la PC tenga la sala abierta y el código sea el mismo, y reintenta.','err');
-      $('btnRemoteRetry').classList.remove('hidden');
-      $('remoteJoinForm').classList.remove('hidden');
-    }
-  },14000);
+  r.deadlineTimer=setTimeout(()=>{
+    if(r.connectSeq!==seq||r.connected) return;
+    fallbackToMqtt(seq); /* la directa no respondió: modo compatible */
+  },7000);
   peer.on('open',()=>{
     if(r.connectSeq!==seq) return;
-    const conn=peer.connect(peerIdFor(code),{reliable:true});
+    let conn;
+    try{ conn=peer.connect(peerIdFor(r.code),{reliable:true,serialization:'json'}); }
+    catch(e){ fallbackToMqtt(seq); return; }
+    conn.transport='peer';
     r.conn=conn;
     conn.on('open',()=>{
       if(r.connectSeq!==seq) return;
@@ -5416,31 +5835,140 @@ function connectRemote(code){
     });
     conn.on('data',msg=>{
       if(r.connectSeq!==seq) return;
-      handleControllerMessage(msg,timeout);
+      handleControllerMessage(msg);
     });
-    conn.on('close',()=>{ if(r.connectSeq===seq) remoteLost(timeout); });
-    conn.on('error',()=>{ if(r.connectSeq===seq) remoteLost(timeout); });
+    const lost=()=>{
+      if(r.connectSeq!==seq||r.suppressReconnect) return;
+      if(r.connected||r.everConnected) mqttReconnect(seq); /* recupera tu jugador por el respaldo */
+      else fallbackToMqtt(seq);
+    };
+    conn.on('close',lost);
+    conn.on('error',lost);
   });
   peer.on('disconnected',()=>{ try{ peer.reconnect(); }catch(e){} });
-  peer.on('error',err=>{
-    if(r.connectSeq!==seq) return;
-    clearTimeout(timeout);
-    r.connected=false;
-    const type=err&&err.type;
-    if(type==='peer-unavailable'){
-      setRemoteStatus('No se encontró la sala '+code+'. Revisa el código y que la PC tenga la sala abierta (si la cerró, crea una nueva y escanea el QR otra vez).','err');
-    } else {
-      setRemoteStatus('Hubo un problema de conexión ('+(type||'red')+'). Revisa el internet del teléfono y reintenta.','err');
-    }
-    $('btnRemoteRetry').classList.remove('hidden');
-    if(!r.everConnected) $('remoteJoinForm').classList.remove('hidden');
+  peer.on('error',()=>{
+    if(r.connectSeq!==seq||r.suppressReconnect) return;
+    /* browser-incompatible, peer-unavailable (sala solo en modo
+       compatible), network…: todo cae al respaldo sin códigos
+       crudos para el usuario. */
+    if(!r.connected) fallbackToMqtt(seq);
   });
 }
-function remoteLost(timeout){
-  if(timeout) clearTimeout(timeout);
+function tryMqttRemote(seq,brokerIdx,ctx){
   const r=net.remote;
-  const wasConnected=r.connected;
+  if(r.connectSeq!==seq||r.suppressReconnect) return;
+  ctx=ctx||{};
+  if(brokerIdx>=MQTT_BROKERS.length){
+    if(ctx.reconnect&&(r.reconnectAttempts||0)<3){
+      r.reconnectAttempts=(r.reconnectAttempts||0)+1;
+      setRemoteStatus('Reintentando conectar con la sala '+r.code+'…');
+      r.deadlineTimer=setTimeout(()=>tryMqttRemote(seq,0,ctx),2000);
+      return;
+    }
+    r.reconnecting=false;
+    if(ctx.reconnect||r.everConnected){ remoteLost(); return; }
+    r.connected=false;
+    setRemoteStatus(ctx.sawBroker
+      ? 'No se encontró la sala '+r.code+'. Revisa el código y que la PC tenga la sala abierta (si la cerró, crea una nueva y escanea el QR otra vez).'
+      : 'No se pudo conectar ni en modo compatible. Prueba en Chrome, Edge o Safari actualizado y desactiva VPN o bloqueadores que corten WebSocket, luego reintenta.','err');
+    $('btnRemoteRetry').classList.remove('hidden');
+    $('remoteJoinForm').classList.remove('hidden');
+    return;
+  }
+  r.transport='mqtt';
+  const code=r.code, guestId=r.guestId;
+  const byePayload=JSON.stringify({f:guestId,s:0,m:{t:'bye'}});
+  const vconn={
+    peer:'mqtt:'+guestId,transport:'mqtt',open:false,lastFullAt:0,
+    send:function(msg){
+      if(!vconn.open||!r.mqttClient) return;
+      r.mqttClient.publish(
+        mqttTopic(code,'to-host',guestId),
+        JSON.stringify({f:guestId,s:++r.mqttSeq,m:msg}),
+        msg&&msg.t==='ping'?0:1);
+    },
+    close:function(){ vconn.open=false; }
+  };
+  r.conn=vconn;
+  const client=mqttMiniConnect(MQTT_BROKERS[brokerIdx],{
+    clientId:mqttRandId('los7-guest'),
+    subscriptions:[mqttTopic(code,'to-guest',guestId),mqttTopic(code,'host-gone')],
+    will:{topic:mqttTopic(code,'to-host',guestId),payload:byePayload},
+    onReady:()=>{
+      if(r.connectSeq!==seq) return;
+      ctx.sawBroker=true;
+      vconn.open=true;
+      if(r.deadlineTimer) clearTimeout(r.deadlineTimer);
+      r.deadlineTimer=setTimeout(()=>{
+        if(r.connectSeq!==seq||r.connected) return;
+        cleanupRemoteTransports();
+        tryMqttRemote(seq,brokerIdx+1,ctx);
+      },4500);
+      remoteSend({t:'hello',name:r.name,slot:r.slot,token:r.token,kind:r.kind});
+      /* Si la bienvenida se pierde, re-hello: el host reconoce el
+         token y reenvía sin darte otro slot. */
+      const again=()=>{
+        if(r.connectSeq!==seq||r.connected) return;
+        remoteSend({t:'hello',name:r.name,slot:r.slot,token:r.token,kind:r.kind});
+        r.helloTimer=setTimeout(again,2600);
+      };
+      r.helloTimer=setTimeout(again,2600);
+    },
+    onMessage:(topic,text)=>{
+      if(r.connectSeq!==seq) return;
+      if(String(topic).endsWith('/host-gone')){
+        if(r.connected&&!r.suppressReconnect) mqttReconnect(seq);
+        return;
+      }
+      let env;
+      try{ env=JSON.parse(text); }catch(e){ return; }
+      if(!env||env.f!=='host'||!env.m||typeof env.m.t!=='string') return;
+      /* Solo los snapshots se descartan por secuencia vieja: un
+         mensaje de control (bienvenida, aviso, cierre) QoS 1 puede
+         llegar detrás de snapshots QoS 0 más nuevos y jamás debe
+         perderse por eso; repetirlo es inofensivo. */
+      if(env.s>0){
+        if(env.m.t==='state'&&env.s<=r.lastHostSeq) return;
+        if(env.s>r.lastHostSeq) r.lastHostSeq=env.s;
+      }
+      handleControllerMessage(env.m);
+    },
+    onClose:()=>{
+      if(r.connectSeq!==seq||r.suppressReconnect) return;
+      vconn.open=false;
+      if(r.connected){ mqttReconnect(seq); return; }
+      cleanupRemoteTransports();
+      tryMqttRemote(seq,brokerIdx+1,ctx); /* este broker no va: el otro */
+    }
+  });
+  r.mqttClient=client;
+  if(r.deadlineTimer) clearTimeout(r.deadlineTimer);
+  r.deadlineTimer=setTimeout(()=>{
+    if(r.connectSeq!==seq||r.connected) return;
+    /* Sin bienvenida en este broker: el host puede estar en el
+       otro (o la sala no existe). Se prueba el siguiente. */
+    cleanupRemoteTransports();
+    tryMqttRemote(seq,brokerIdx+1,ctx);
+  },ctx.reconnect?5000:7000);
+}
+function mqttReconnect(seq){
+  const r=net.remote;
+  if(r.connectSeq!==seq||r.suppressReconnect||r.reconnecting) return;
+  r.reconnecting=true;
+  r.transport='mqtt';
   r.connected=false;
+  releaseAllRemote();
+  if(r.pingTimer){ clearInterval(r.pingTimer); r.pingTimer=null; }
+  cleanupRemoteTransports();
+  setRemoteStatus('Se perdió la conexión con la sala; reintentando por modo compatible para recuperar tu jugador…');
+  tryMqttRemote(seq,0,{reconnect:true,sawBroker:true});
+}
+function remoteLost(){
+  const r=net.remote;
+  r.suppressReconnect=true; /* que el cierre no dispare otro reintento */
+  cleanupRemoteTransports();
+  const wasConnected=r.connected;
+  r.connected=false; r.reconnecting=false;
   releaseAllRemote();
   if(r.pingTimer){ clearInterval(r.pingTimer); r.pingTimer=null; }
   setRemoteStatus(wasConnected||r.everConnected
@@ -5449,24 +5977,40 @@ function remoteLost(timeout){
   $('btnRemoteRetry').classList.remove('hidden');
   if(!r.everConnected) $('remoteJoinForm').classList.remove('hidden');
 }
-function handleControllerMessage(msg,timeout){
+function handleControllerMessage(msg){
   if(!msg || typeof msg.t!=='string') return;
   const r=net.remote;
+  r.lastHostMsgAt=Date.now();
+  if(msg.t==='pong') return;
   if(msg.t==='welcome'){
-    if(timeout) clearTimeout(timeout);
+    if(r.deadlineTimer){ clearTimeout(r.deadlineTimer); r.deadlineTimer=null; }
+    if(r.helloTimer){ clearTimeout(r.helloTimer); r.helloTimer=null; }
     r.slot=msg.slot; r.connected=true; r.everConnected=true;
+    r.reconnecting=false; r.reconnectAttempts=0;
     if(msg.kind) setJoinKind(msg.kind);
     document.body.classList.add('remote-connected');
     $('remoteJoinForm').classList.add('hidden');
     $('remoteMain').classList.remove('hidden');
     $('btnRemoteRetry').classList.add('hidden');
-    setRemoteStatus('Conectado a la sala '+msg.code+' como J'+(msg.slot+1)+'.','ok');
+    setRemoteStatus('Conectado a la sala '+msg.code+' como J'+(msg.slot+1)+
+      (r.transport==='mqtt'?' (modo compatible)':'')+'.','ok');
+    if(r.snapshot) renderRemote(r.snapshot);
     if(r.pingTimer) clearInterval(r.pingTimer);
-    r.pingTimer=setInterval(()=>remoteSend({t:'ping'}),4000);
+    r.pingTimer=setInterval(()=>{
+      remoteSend({t:'ping'});
+      /* Host mudo por el broker: reconectar y recuperar el slot. */
+      if(r.transport==='mqtt'&&r.connected&&Date.now()-r.lastHostMsgAt>16000)
+        mqttReconnect(r.connectSeq);
+    },4000);
     return;
   }
   if(msg.t==='state'){
-    if(timeout) clearTimeout(timeout);
+    /* El snapshot puede adelantarse a la bienvenida (QoS distinto):
+       sin slot todavía no estás dentro; se guarda y el re-hello
+       sigue hasta que el host confirme tu jugador. */
+    if(r.slot<0){ r.snapshot=msg; return; }
+    if(r.deadlineTimer){ clearTimeout(r.deadlineTimer); r.deadlineTimer=null; }
+    if(r.helloTimer){ clearTimeout(r.helloTimer); r.helloTimer=null; }
     r.snapshot=msg;
     if(!r.connected){ r.connected=true; r.everConnected=true; }
     document.body.classList.add('remote-connected');
@@ -5482,8 +6026,10 @@ function handleControllerMessage(msg,timeout){
     return;
   }
   if(msg.t==='roomClosed'){
-    if(timeout) clearTimeout(timeout);
-    r.connected=false; r.everConnected=false; r.snapshot=null;
+    r.suppressReconnect=true; /* cierre intencional: no reintentar */
+    cleanupRemoteTransports();
+    if(r.pingTimer){ clearInterval(r.pingTimer); r.pingTimer=null; }
+    r.connected=false; r.everConnected=false; r.snapshot=null; r.reconnecting=false;
     document.body.classList.remove('remote-connected','remote-battle','online-battle');
     setRemoteStatus(msg.msg||'El host cerró la sala. La partida terminó.','err');
     $('remoteMain').classList.add('hidden');
@@ -5492,8 +6038,9 @@ function handleControllerMessage(msg,timeout){
     return;
   }
   if(msg.t==='full'){
-    if(timeout) clearTimeout(timeout);
-    r.connected=false;
+    r.suppressReconnect=true;
+    cleanupRemoteTransports();
+    r.connected=false; r.reconnecting=false;
     setRemoteStatus(msg.msg||'La sala está llena.','err');
     $('remoteJoinForm').classList.remove('hidden');
     $('btnRemoteRetry').classList.remove('hidden');
@@ -5798,6 +6345,8 @@ window.__gameAudio=audio;
 window.__gameState=state;
 window.__joinUrl=joinUrl;
 window.__game={state:state,net:net,startBattle:startBattle,setSlotSource:setSlotSource,
+  createRoom:createRoom,closeRoom:closeRoom,connectRemote:connectRemote,
+  enterRemoteMode:enterRemoteMode,renderRoom:renderRoom,mqttMiniConnect:mqttMiniConnect,
   playSoloVsBots:playSoloVsBots,setBotDifficulty:setBotDifficulty,snapshot:snapshot,
   handleRemoteMessage:handleRemoteMessage,applyOnlineSnapshot:applyOnlineSnapshot,
   botBestShot:botBestShot,fire:fire,advanceTurnPhase:advanceTurnPhase,
